@@ -97,9 +97,11 @@ def apply_recommendation(search, ranked, offers_by_id, priority, base_facts=None
     search.save(update_fields=["recommended_offer", "explanation", "facts", "degraded"])
 
 
-def rank_and_save(search, offers, deadline=None):
+def rank_and_save(search, offers, deadline=None, priority=None, carry_excluded=0):
     degraded = set()
     profile = profile_for(search)
+    if priority in PRIORITIES:
+        profile["priority"] = priority
     infos = delivery_map(offers, search.city, profile["priority"], deadline, degraded)
     offers_by_id = {offer.id: offer for offer in offers}
     ranked = recommender.rank([offer_input(o, infos[o.id]) for o in offers], profile)[:MAX_RESULTS]
@@ -118,7 +120,7 @@ def rank_and_save(search, offers, deadline=None):
     budget = profile["budget_max"]
     base_facts = {
         "budget_max": None if budget is None else float(budget),
-        "excluded_over_budget": len(offers) - len(ranked) if budget is not None else 0,
+        "excluded_over_budget": carry_excluded + len(offers) - len(ranked) if budget is not None else 0,
         "stale_shops": stale_shop_names([offers_by_id[item["id"]] for item in ranked]),
     }
     apply_recommendation(search, ranked, offers_by_id, profile["priority"], base_facts, degraded)
@@ -144,3 +146,11 @@ def recalculate(search, priority):
     kept = ("budget_max", "excluded_over_budget", "stale_shops")
     base_facts = {key: search.facts[key] for key in kept if key in search.facts}
     apply_recommendation(search, ranked, {r.offer_id: r.offer for r in results}, priority, base_facts, degraded)
+
+
+def change_city(search, city):
+    offers = [r.offer for r in search.results.select_related("offer__shop", "offer__product")]
+    facts = search.facts if isinstance(search.facts, dict) else {}
+    search.city = city
+    search.save(update_fields=["city"])
+    rank_and_save(search, offers, priority=facts.get("criterion"), carry_excluded=facts.get("excluded_over_budget") or 0)

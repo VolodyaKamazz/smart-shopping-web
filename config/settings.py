@@ -29,7 +29,10 @@ def _list(name, default=""):
     return [item.strip() for item in os.environ.get(name, default).split(",") if item.strip()]
 
 
-_load_dotenv(BASE_DIR / ".env")
+TESTING = sys.argv[1:2] == ["test"]
+
+if not _flag("DJANGO_IGNORE_DOTENV"):
+    _load_dotenv(BASE_DIR / ".env")
 
 # По умолчанию режим отладки выключен: забытая переменная на сервере не откроет отладочные страницы.
 # Для разработки в .env задаётся DJANGO_DEBUG=1.
@@ -67,6 +70,23 @@ AUTH_USER_MODEL = "accounts.User"
 LOGIN_URL = "accounts:login"
 LOGIN_REDIRECT_URL = "search:home"
 LOGOUT_REDIRECT_URL = "search:home"
+AUTHENTICATION_BACKENDS = ["accounts.backends.EmailOrUsernameBackend"]
+PASSWORD_HASHERS = ["django.contrib.auth.hashers.PBKDF2PasswordHasher"]
+AUTH_PASSWORD_VALIDATORS = [
+    {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator", "OPTIONS": {"min_length": 8}},
+]
+
+PASSWORD_RESET_TIMEOUT = 60 * 60
+
+EMAIL_BACKEND = os.environ.get("DJANGO_EMAIL_BACKEND") or (
+    "django.core.mail.backends.console.EmailBackend" if DEBUG else "django.core.mail.backends.smtp.EmailBackend")
+EMAIL_HOST = os.environ.get("DJANGO_EMAIL_HOST", "localhost")
+EMAIL_PORT = int(os.environ.get("DJANGO_EMAIL_PORT") or 587)
+EMAIL_HOST_USER = os.environ.get("DJANGO_EMAIL_USER", "")
+EMAIL_HOST_PASSWORD = os.environ.get("DJANGO_EMAIL_PASSWORD", "")
+EMAIL_USE_TLS = _flag("DJANGO_EMAIL_TLS", default=True)
+EMAIL_TIMEOUT = 10
+DEFAULT_FROM_EMAIL = os.environ.get("DJANGO_DEFAULT_FROM_EMAIL", "Умный Шопинг <noreply@localhost>")
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
@@ -132,7 +152,19 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 DEMO_FEEDS_DIR = BASE_DIR / "static" / "demo_feeds"
 DEMO_FEEDS_BASE_URL = os.environ.get("DEMO_FEEDS_BASE_URL", "http://127.0.0.1:8000/static/demo_feeds")
 
-TESTING = sys.argv[1:2] == ["test"]
+HTTPS = _flag("DJANGO_HTTPS", default=not DEBUG and not TESTING)
+SESSION_COOKIE_SECURE = HTTPS
+CSRF_COOKIE_SECURE = HTTPS
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = "Lax"
+CSRF_COOKIE_SAMESITE = "Lax"
+SESSION_COOKIE_AGE = 60 * 60 * 24 * 14
+SECURE_SSL_REDIRECT = _flag("DJANGO_SSL_REDIRECT") and not TESTING
+SECURE_REDIRECT_EXEMPT = [r"^static/demo_feeds/"]
+if _flag("DJANGO_BEHIND_PROXY") and not TESTING:
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+SECURE_HSTS_SECONDS = int(os.environ.get("DJANGO_HSTS_SECONDS") or 0)
+SECURE_HSTS_INCLUDE_SUBDOMAINS = SECURE_HSTS_SECONDS > 0
 
 LOGGING = {
     "version": 1,

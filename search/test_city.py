@@ -285,16 +285,6 @@ class ResultsFollowCityTests(CityBase):
         items = {i["offer_id"]: i for i in self.api(self.client, search)["items"]}
         self.assertEqual(items[self.o_cheap.id]["delivery_price"], 50.0)
 
-    def test_budget_exclusions_are_kept(self):
-        from . import ranking
-        self.set_priority("price", Decimal("27500"))
-        search = self.run_for()
-        self.assertEqual(search.facts["excluded_over_budget"], 2)
-        ranking.change_city(search, self.moscow)
-        search.refresh_from_db()
-        self.assertEqual(search.facts["excluded_over_budget"], 2)
-        self.assertEqual(list(search.results.values_list("offer_id", flat=True)), [self.o_cheap.id])
-
     def test_change_city_with_empty_results(self):
         from . import ranking
         empty = SearchRequest.objects.create(user=self.user, raw_query="x", status="done", city=self.city)

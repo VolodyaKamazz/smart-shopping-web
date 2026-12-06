@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row justify-content-center mt-5"><div class="col-md-5">
+  <h3 class="mb-3">Подтвердите e-mail</h3>
+  {% if email %}
+  <p>Мы отправили письмо со ссылкой на <strong>{{ email }}</strong>. Перейдите по ней, чтобы завершить регистрацию. Ссылка действует 24 часа.</p>
+  {% else %}
+  <p>Если такой адрес ожидает подтверждения, мы отправили на него письмо со ссылкой. Она действует 24 часа.</p>
+  {% endif %}
+  <p class="text-muted">Письма нет? Проверьте папку «Спам» или <a href="{% url 'accounts:resend_confirmation' %}">запросите письмо повторно</a>.</p>
+  <a class="btn btn-outline-secondary" href="{% url 'accounts:login' %}">Ко входу</a>
+</div></div>
+{% endblock %}

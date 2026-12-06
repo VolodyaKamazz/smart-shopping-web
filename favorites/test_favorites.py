@@ -349,11 +349,16 @@ class SessionToAccountTests(FavBase):
         self.log_in(self.make_user())
         self.assertNotIn("favorites_token", self.client.session)
 
-    def test_registration_moves_session_favorites(self):
+    def test_registration_moves_session_favorites_after_email_confirmation(self):
+        from accounts import confirmation
+        from accounts.models import User
         self.add()
         response = self.client.post(reverse("accounts:register"), {
             "username": "newbie", "email": "newbie@example.com", "password1": PASSWORD, "password2": PASSWORD})
         self.assertEqual(response.status_code, 302)
+        self.assertIsNone(Favorite.objects.get().user)
+        user = User.objects.get(username="newbie")
+        self.client.get(reverse("accounts:confirm_email", args=[confirmation.make_token(user)]))
         self.assertEqual(Favorite.objects.get().user.username, "newbie")
 
     def test_favorites_after_login_are_listed(self):

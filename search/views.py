@@ -13,7 +13,7 @@ from favorites.owners import favorite_product_ids
 from . import degraded, ranking
 from .city import city_from, current_city, remember_city
 from .images import image_of
-from .listing import current_sort, select_results, shops_of
+from .listing import current_sort, default_price_max, price_max_is_default, select_results, shops_of
 from .models import OfferClick, SearchRequest
 
 
@@ -138,11 +138,21 @@ def _recommendation(search):
             "explanation": search.explanation, "facts": search.facts}
 
 
-def _warnings(search, items):
+def _price_field(search, params):
+    if not price_max_is_default(params):
+        return params.get("price_max", "")
+    limit = default_price_max(search)
+    return "" if limit is None else format(limit.normalize(), "f")
+
+
+def _warnings(search, items, params=None):
     facts = search.facts if isinstance(search.facts, dict) else {}
     warnings = []
-    if search.status == "done" and not items and not search.results.exists() and facts.get("excluded_over_budget"):
-        warnings.append(f"Все найденные предложения дороже вашего бюджета ({_money(facts['budget_max'])} ₽)")
+    limit = default_price_max(search)
+    if (search.status == "done" and not items and search.results.exists()
+            and limit is not None and price_max_is_default(params if params is not None else {})):
+        warnings.append(f"По максимальной цене {_money(limit)} ₽ ничего не найдено. "
+                        "Увеличьте значение в поле «Макс. цена» или очистите его")
     return warnings + degraded.warning_messages(facts)
 
 
@@ -191,7 +201,8 @@ def results(request, search_id):
         "criterion": _current_criterion(search),
         "criteria": ranking.CRITERIA,
         "sort": current_sort(request.GET),
-        "warnings": _warnings(search, items),
+        "warnings": _warnings(search, items, request.GET),
+        "price_max_field": _price_field(search, request.GET),
     })
 
 
@@ -207,6 +218,7 @@ def results_api(request, search_id):
         "sort": current_sort(request.GET) or "recommendation",
         "recommendation": _recommendation(search),
         "count": len(selected),
+        "default_price_max": _float(default_price_max(search)),
         "city": None if search.city is None else {"id": search.city.id, "name": search.city.name},
         "shops": shops_of(search),
         "items": [_api_item(r, favorites) for r in selected],

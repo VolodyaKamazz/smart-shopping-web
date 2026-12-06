@@ -49,10 +49,23 @@ def current_sort(params):
     return params.get("sort") if params.get("sort") in SORTS else ""
 
 
+def default_price_max(search):
+    parsed = search.parsed if isinstance(search.parsed, dict) else {}
+    from_query = _non_negative_price(parsed.get("price_max"))
+    if from_query is not None:
+        return from_query
+    user = search.user
+    return user.budget_max if user is not None and user.budget_max else None
+
+
+def price_max_is_default(params):
+    return "price_max" not in params
+
+
 def select_results(search, params):
     results = list(search.results.select_related("offer__shop", "offer__product"))
     price_min = _non_negative_price(params.get("price_min"))
-    price_max = _non_negative_price(params.get("price_max"))
+    price_max = default_price_max(search) if price_max_is_default(params) else _non_negative_price(params.get("price_max"))
     max_days = _non_negative_int(params.get("delivery_max_days"))
     shop_ids, shop_names = _shop_filter(params)
     if price_min is not None:

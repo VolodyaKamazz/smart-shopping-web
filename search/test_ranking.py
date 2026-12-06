@@ -152,22 +152,6 @@ class RecommendationTests(RankingBase):
         scores = list(search.results.order_by("rank").values_list("score", flat=True))
         self.assertEqual(scores, sorted(scores, reverse=True))
 
-    def test_profile_budget_excludes_expensive_offers(self):
-        self.set_priority("price", Decimal("27500"))
-        search = self.run_for()
-        self.assertEqual(list(search.results.values_list("offer_id", flat=True)), [self.o_cheap.id])
-        self.assertEqual(search.facts["excluded_over_budget"], 2)
-
-    def test_budget_below_everything_gives_warning(self):
-        self.set_priority("price", Decimal("1000"))
-        search = self.run_for()
-        self.assertEqual(search.results.count(), 0)
-        self.assertIsNone(search.recommended_offer)
-        self.client.force_login(self.user)
-        response = self.client.get(reverse("search:results", args=[search.id]))
-        self.assertEqual(len(response.context["warnings"]), 1)
-        self.assertIn("дороже вашего бюджета", response.context["warnings"][0])
-
     def test_repeated_run_keeps_single_recommendation(self):
         search = self.run_for()
         with patch("catalog.services.search_products", return_value=[self.product]), \
@@ -225,7 +209,7 @@ class CriterionSwitchTests(RankingBase):
     def test_switch_keeps_budget_facts(self):
         self.client.get(self.url, {"criterion": "price"})
         self.search.refresh_from_db()
-        self.assertIn("excluded_over_budget", self.search.facts)
+        self.assertIn("stale_shops", self.search.facts)
 
     def test_page_shows_recommendation_and_selector(self):
         html = self.client.get(self.url, {"criterion": "price"}).content.decode()
@@ -299,7 +283,8 @@ class ResultsApiTests(RankingBase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response["Content-Type"], "application/json")
         data = response.json()
-        self.assertEqual(set(data), {"status", "criterion", "sort", "recommendation", "count", "city", "shops", "items"})
+        self.assertEqual(set(data), {"status", "criterion", "sort", "recommendation", "count", "default_price_max",
+                                     "city", "shops", "items"})
         self.assertEqual((data["status"], data["count"], data["sort"]), ("done", 3, "recommendation"))
         self.assertEqual(set(data["items"][0]), {
             "offer_id", "product_id", "is_favorite", "shop_id", "image_url", "shop", "title", "price", "delivery_price",

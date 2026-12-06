@@ -1,6 +1,7 @@
 from django.test import TestCase
 from django.urls import reverse
 
+from . import confirmation
 from .models import User
 
 
@@ -9,7 +10,10 @@ class AccountsTests(TestCase):
         r = self.client.post(reverse("accounts:register"), {
             "username": "u1", "email": "u1@example.com", "password1": "Str0ng-pass-123", "password2": "Str0ng-pass-123"})
         self.assertEqual(r.status_code, 302)
-        self.assertTrue(User.objects.filter(email="u1@example.com").exists())
+        user = User.objects.get(email="u1@example.com")
+        self.assertFalse(user.email_confirmed)
+        self.assertEqual(self.client.get(reverse("accounts:cabinet")).status_code, 302)
+        self.client.get(reverse("accounts:confirm_email", args=[confirmation.make_token(user)]))
         self.assertEqual(self.client.get(reverse("accounts:cabinet")).status_code, 200)
 
     def test_cabinet_requires_login(self):

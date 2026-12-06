@@ -67,8 +67,7 @@ def offer_input(offer, info):
 def profile_for(search):
     user = search.user
     priority = user.delivery_priority if user else "balanced"
-    return {"priority": priority if priority in PRIORITIES else "balanced",
-            "budget_max": user.budget_max if user else None}
+    return {"priority": priority if priority in PRIORITIES else "balanced"}
 
 
 def stale_shop_names(offers):
@@ -97,7 +96,7 @@ def apply_recommendation(search, ranked, offers_by_id, priority, base_facts=None
     search.save(update_fields=["recommended_offer", "explanation", "facts", "degraded"])
 
 
-def rank_and_save(search, offers, deadline=None, priority=None, carry_excluded=0):
+def rank_and_save(search, offers, deadline=None, priority=None):
     degraded = set()
     profile = profile_for(search)
     if priority in PRIORITIES:
@@ -117,10 +116,7 @@ def rank_and_save(search, offers, deadline=None, priority=None, carry_excluded=0
         search.results.all().delete()
         SearchResult.objects.bulk_create(rows)
 
-    budget = profile["budget_max"]
     base_facts = {
-        "budget_max": None if budget is None else float(budget),
-        "excluded_over_budget": carry_excluded + len(offers) - len(ranked) if budget is not None else 0,
         "stale_shops": stale_shop_names([offers_by_id[item["id"]] for item in ranked]),
     }
     apply_recommendation(search, ranked, offers_by_id, profile["priority"], base_facts, degraded)
@@ -143,7 +139,7 @@ def recalculate(search, priority):
             setattr(result, name, value)
     SearchResult.objects.bulk_update(
         results, ["rank", "score", "breakdown", "is_recommended", "total_price", *DELIVERY_FIELDS])
-    kept = ("budget_max", "excluded_over_budget", "stale_shops")
+    kept = ("stale_shops",)
     base_facts = {key: search.facts[key] for key in kept if key in search.facts}
     apply_recommendation(search, ranked, {r.offer_id: r.offer for r in results}, priority, base_facts, degraded)
 
@@ -153,4 +149,4 @@ def change_city(search, city):
     facts = search.facts if isinstance(search.facts, dict) else {}
     search.city = city
     search.save(update_fields=["city"])
-    rank_and_save(search, offers, priority=facts.get("criterion"), carry_excluded=facts.get("excluded_over_budget") or 0)
+    rank_and_save(search, offers, priority=facts.get("criterion"))

@@ -4,7 +4,7 @@
   if (!app) return;
 
   const MAX_PICK = 3;
-  const state = { criterion: app.dataset.criterion || 'balanced', sort: '', priceMin: '', priceMax: '', maxDays: '', shop: '' };
+  const state = { criterion: app.dataset.criterion || 'balanced', sort: '', priceMin: '', priceMax: null, maxDays: '', shop: '' };
   const picked = new Set();
   const favState = new Map();
   const byId = new Map();
@@ -109,6 +109,7 @@
 
   function render(data) {
     state.criterion = data.criterion || state.criterion;
+    if (state.priceMax === null && data.default_price_max != null) $('priceMax').value = Math.round(data.default_price_max);
     updateShops(data.shops);
     const items = data.items;
     items.forEach((i) => byId.set(i.offer_id, i));
@@ -126,7 +127,7 @@
     const q = new URLSearchParams({ criterion: state.criterion });
     if (state.sort) q.set('sort', state.sort);
     if (state.priceMin !== '') q.set('price_min', state.priceMin);
-    if (state.priceMax !== '') q.set('price_max', state.priceMax);
+    if (state.priceMax !== null) q.set('price_max', state.priceMax);
     if (state.shop !== '') q.set('shop', state.shop);
     if (state.maxDays !== '') q.set('delivery_max_days', state.maxDays);
     $('state').innerHTML = '';

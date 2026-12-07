@@ -1,21 +1,99 @@
-{% extends 'base.html' %}
+{% extends "base.html" %}
+
+{% block title %}Профиль — Умный Шопинг{% endblock %}
+
 {% block content %}
-<div class="row justify-content-center mt-4">
-  <div class="col-md-6">
-    <h3>Профиль</h3>
-    <p class="text-muted">Эти параметры учитываются при подборе и сравнении предложений</p>
-    <form method="post" novalidate>
-      {% csrf_token %}
-      {% for field in form %}
-      <div class="mb-3">
-        <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
-        {{ field }}
-        {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+<div class="cab-grid">
+  <aside class="cab-nav">
+    <a class="cab-link" href="{% url 'accounts:cabinet' %}">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      Главная
+    </a>
+    <a class="cab-link" href="{% url 'accounts:cabinet' %}#history-section">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+      История запросов
+    </a>
+    <a class="cab-link" href="{% url 'favorites:list' %}">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      Избранное
+    </a>
+    <a class="cab-link active" href="{% url 'accounts:profile' %}">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      Профиль
+    </a>
+  </aside>
+
+  <div class="cab-card">
+    <div class="profile-head">
+      <div class="d-flex align-items-center gap-3">
+        <div class="avatar-circle">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </div>
+        <div>
+          <h1 class="h4 fw-bold m-0">{{ user.get_full_name|default:user.username }}</h1>
+          <div class="text-muted small">{{ user.email|default:"Email не указан" }}</div>
+        </div>
       </div>
+      <button type="button" class="btn btn-outline-secondary btn-sm" id="editBtn" onclick="toggleEdit(true)">
+        Редактировать
+      </button>
+    </div>
+
+    <div id="profileRead">
+      <h2 class="h6 fw-bold mb-3">Личная информация</h2>
+      <div class="info-line">
+        <span class="text-muted">Логин</span>
+        <span class="fw-medium">{{ user.username }}</span>
+      </div>
+      <div class="info-line">
+        <span class="text-muted">Email</span>
+        <span class="fw-medium">{{ user.email|default:"—" }}</span>
+      </div>
+      <div class="info-line">
+        <span class="text-muted">Город доставки</span>
+        <span class="fw-medium">{{ user.city|default:"Не выбран" }}</span>
+      </div>
+      <div class="info-line">
+        <span class="text-muted">Что важнее</span>
+        <span class="fw-medium">{{ user.get_delivery_priority_display|default:user.delivery_priority|default:"—" }}</span>
+      </div>
+      <div class="info-line">
+        <span class="text-muted">Макс. бюджет</span>
+        <span class="fw-medium">{% if user.budget_max %}{{ user.budget_max }} ₽{% else %}Не задан{% endif %}</span>
+      </div>
+    </div>
+
+    <form method="post" id="profileForm" class="{% if not form.errors %}d-none{% endif %}">
+      {% csrf_token %}
+      <h2 class="h6 fw-bold mb-3">Редактирование параметров</h2>
+
+      {% for field in form %}
+        <div class="mb-3">
+          <label class="form-label small fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% for error in field.errors %}
+            <div class="text-danger small mt-1">{{ error }}</div>
+          {% endfor %}
+        </div>
       {% endfor %}
-      <button class="btn btn-primary" type="submit">Сохранить</button>
-      <a class="btn btn-outline-secondary" href="{% url 'accounts:cabinet' %}">В кабинет</a>
+
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary btn-sm px-3">Сохранить</button>
+        <button type="button" class="btn btn-outline-secondary btn-sm px-3" onclick="toggleEdit(false)">Отмена</button>
+      </div>
     </form>
   </div>
 </div>
+
+<script>
+  function toggleEdit(editing) {
+    const readBox = document.getElementById("profileRead");
+    const formBox = document.getElementById("profileForm");
+    const editBtn = document.getElementById("editBtn");
+    if (!readBox || !formBox || !editBtn) return;
+    readBox.classList.toggle("d-none", editing);
+    formBox.classList.toggle("d-none", !editing);
+    editBtn.classList.toggle("d-none", editing);
+  }
+</script>
 {% endblock %}

@@ -12,6 +12,7 @@ from favorites.owners import favorite_product_ids
 
 from . import degraded, ranking
 from .city import city_from, current_city, remember_city
+from .history import remember_search
 from .images import image_of
 from .listing import current_sort, select_results, shops_of
 from .models import OfferClick, SearchRequest
@@ -32,6 +33,8 @@ def start_search(request):
     user = request.user if request.user.is_authenticated else None
     city = city_from(request.POST.get("city")) or current_city(request)
     search = SearchRequest.objects.create(user=user, session_key=request.session.session_key, raw_query=query, city=city)
+    if user is None:
+        remember_search(request.session, search.id)
     from django_q.tasks import async_task  # в режиме sync выполняется сразу
     async_task("search.tasks.run_search", str(search.id))
     return redirect("search:wait", search_id=search.id)

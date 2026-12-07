@@ -7,7 +7,9 @@
 
     <form class="search-pill mx-auto" method="post" action="{% url 'search:start' %}">
         {% csrf_token %}
-        <span class="search-icon">🔍</span>
+        <span class="search-icon text-muted d-inline-flex align-items-center" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        </span>
         <input type="text" id="query" name="query" maxlength="300" required autofocus placeholder="Например, наушники до 5000 ₽">
         <button class="btn-find" type="submit">Найти</button>
     </form>

@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Умный Шопинг</title>
+    <title>{% block title %}Умный Шопинг{% endblock %}</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="{% static 'css/style.css' %}" rel="stylesheet">
@@ -14,39 +14,38 @@
         <div class="container d-flex align-items-center justify-content-between py-3">
             <a class="brand" href="{% url 'search:home' %}">Умный Шопинг</a>
             <nav class="d-flex align-items-center gap-4">
+                <form method="post" action="{% url 'search:set_city' %}" class="city-form m-0">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    <label class="hdr-item d-flex align-items-center gap-1 m-0">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                        <select name="city" class="city-select" onchange="this.form.submit()" aria-label="Город доставки">
+                            <option value="">Выберите город</option>
+                            {% for c in cities %}<option value="{{ c.id }}"{% if c.id == current_city.id %} selected{% endif %}>{{ c.name }}</option>{% endfor %}
+                        </select>
+                    </label>
+                    <noscript><button class="btn btn-sm btn-outline-secondary" type="submit">ОК</button></noscript>
+                </form>
+
+                <a class="hdr-item d-inline-flex align-items-center gap-1" href="{% url 'favorites:list' %}">
+                    <svg class="text-danger" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                    <span data-fav-count>({{ favorites_count|default:0 }})</span>
+                </a>
+
                 {% if user.is_authenticated %}
-                <form method="post" action="{% url 'search:set_city' %}" class="city-form m-0">
-                    {% csrf_token %}
-                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
-                    <label class="hdr-item d-flex align-items-center gap-1 m-0">📍
-                        <select name="city" class="city-select" onchange="this.form.submit()" aria-label="Город доставки">
-                            <option value="">Выберите город</option>
-                            {% for c in cities %}<option value="{{ c.id }}"{% if c.id == current_city.id %} selected{% endif %}>{{ c.name }}</option>{% endfor %}
-                        </select>
-                    </label>
-                    <noscript><button class="btn btn-sm btn-outline-secondary" type="submit">ОК</button></noscript>
-                </form>
-                <a class="hdr-item" href="{% url 'favorites:list' %}"><span class="text-danger">♡</span> <span data-fav-count>{% if favorites_count %}({{ favorites_count }}){% else %}Избранное{% endif %}</span></a>
-                <a class="hdr-item" href="{% url 'accounts:cabinet' %}">👤 Кабинет</a>
-                <form method="post" action="{% url 'accounts:logout' %}" class="m-0">
-                    {% csrf_token %}
-                    <button class="btn btn-sm btn-outline-secondary" type="submit">Выйти</button>
-                </form>
+                    <a class="hdr-item d-inline-flex align-items-center gap-1 {% if request.resolver_match.app_name == 'accounts' %}text-primary{% endif %}" href="{% url 'accounts:cabinet' %}">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                        Кабинет
+                    </a>
+                    <form method="post" action="{% url 'accounts:logout' %}" class="m-0">
+                        {% csrf_token %}
+                        <button class="btn btn-link hdr-item text-muted text-decoration-none p-0" type="submit">Выйти</button>
+                    </form>
                 {% else %}
-                <form method="post" action="{% url 'search:set_city' %}" class="city-form m-0">
-                    {% csrf_token %}
-                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
-                    <label class="hdr-item d-flex align-items-center gap-1 m-0">📍
-                        <select name="city" class="city-select" onchange="this.form.submit()" aria-label="Город доставки">
-                            <option value="">Выберите город</option>
-                            {% for c in cities %}<option value="{{ c.id }}"{% if c.id == current_city.id %} selected{% endif %}>{{ c.name }}</option>{% endfor %}
-                        </select>
-                    </label>
-                    <noscript><button class="btn btn-sm btn-outline-secondary" type="submit">ОК</button></noscript>
-                </form>
-                <a class="hdr-item" href="{% url 'favorites:list' %}"><span class="text-danger">♡</span> <span data-fav-count>{% if favorites_count %}({{ favorites_count }}){% else %}Избранное{% endif %}</span></a>
-                <a class="hdr-item" href="{% url 'accounts:register' %}">Регистрация</a>
-                <a class="hdr-item" href="{% url 'accounts:login' %}">👤 Войти</a>
+                    <a class="hdr-item d-inline-flex align-items-center gap-1" href="{% url 'accounts:login' %}">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                        Войти
+                    </a>
                 {% endif %}
             </nav>
         </div>
@@ -54,7 +53,7 @@
 
     <main class="container flex-grow-1">
         {% for message in messages %}
-        <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %}">{{ message }}</div>
+        <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} mt-3">{{ message }}</div>
         {% endfor %}
         {% block content %}
         {% endblock %}

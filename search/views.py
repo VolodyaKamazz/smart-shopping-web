@@ -81,7 +81,10 @@ def wait(request, search_id):
 
 def status(request, search_id):
     search = _own_search(request, search_id)
+    error = search.facts.get("error") if search.status == "failed" and isinstance(search.facts, dict) else None
     return JsonResponse({"status": search.status, "step": search.step,
+                         "error": None if not error else error.get("message"),
+                         "error_stage": None if not error else error.get("stage"),
                          "redirect_url": reverse("search:results", args=[search.id]) if search.status == "done" else None})
 
 
@@ -138,7 +141,8 @@ def _recommendation(search):
     if offer is None:
         return None
     return {"offer_id": offer.id, "shop": offer.shop.name, "title": offer.title_raw,
-            "explanation": search.explanation, "facts": search.facts}
+            "explanation": search.explanation, "facts": search.facts,
+            "profile_note": ranking.profile_note(search.facts)}
 
 
 def _warnings(search, items):
@@ -181,7 +185,7 @@ def _api_item(result, favorites=frozenset()):
 
 
 def results(request, search_id):
-    """Дашборд. GET: criterion (balanced|price|speed), sort (price|delivery|rating|total), price_min, price_max, shop, delivery_max_days."""
+    """Дашборд. GET: criterion (balanced|price|speed), sort (price|delivery|rating|total), price_min, price_max, shop, delivery_max_days, rating_min."""
     search = _own_search(request, search_id)
     _sync_city(request, search)
     _sync_criterion(request, search)

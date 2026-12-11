@@ -76,7 +76,11 @@ def _row(favorite, shown, infos, city):
         delivery = "выберите город, чтобы увидеть доставку" if city is None else _delivery_line(info)
         if _known(info):
             total = f"{_money(shown.price + info.price)} ₽"
+    changed = favorite.price_changed_at is not None and bool(diff)
     return {
+        "changed": changed,
+        "changed_at": favorite.price_changed_at if changed else None,
+        "changed_text": f"было {_money(fixed)} ₽, стало {_money(current)} ₽" if changed else "",
         "product": favorite.product,
         "image_url": image_of(favorite.product),
         "shop": shown.shop.name if shown is not None else "",
@@ -95,7 +99,7 @@ def favorite_list(request):
     shown = {f.id: _shown_offer(f) for f in favorites}
     infos = ranking.delivery_map([o for o in shown.values() if o is not None], city)
     rows = [_row(f, shown[f.id], infos, city) for f in favorites]
-    return render(request, "favorites/list.html", {"rows": rows})
+    return render(request, "favorites/list.html", {"rows": rows, "changed_count": sum(1 for r in rows if r["changed"])})
 
 
 @login_required

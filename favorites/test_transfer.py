@@ -49,7 +49,8 @@ class FavoritesTransferTests(TestCase):
     def test_cabinet_shows_moved_favorites(self):
         self.add(self.p1)
         self.login()
-        self.assertContains(self.client.get(reverse("accounts:cabinet")), "Телефон 1")
+        response = self.client.get(reverse("accounts:cabinet"))
+        self.assertEqual([f.product for f in response.context["favorites"]], [self.p1])
 
     def test_history_and_favorites_move_together(self):
         self.add(self.p1)

@@ -6,7 +6,7 @@ from django.utils import timezone
 from catalog import services as catalog_services
 from catalog.models import Brand, Category
 
-from . import ranking
+from . import degraded, ranking
 from .deadline import SEARCH_DEADLINE, Deadline
 from .models import SearchRequest
 from .parser import parse_query
@@ -32,6 +32,16 @@ def _set_step(search, step):
     search.save(update_fields=["step"])
 
 
+def _remember_error(search, stage):
+    facts = dict(search.facts) if isinstance(search.facts, dict) else {}
+    facts["error"] = {"stage": stage, "message": degraded.stage_error(stage)}
+    search.facts = facts
+    try:
+        search.save(update_fields=["facts"])
+    except Exception:
+        logger.exception("Не удалось сохранить причину ошибки для запроса %s", search.pk)
+
+
 def within_budget(offers, parsed):
     low, high = parsed.get("price_min"), parsed.get("price_max")
     return [offer for offer in offers
@@ -47,28 +57,34 @@ def run_search(search_id):
     search.step = "Разбор запроса"
     search.save(update_fields=["status", "step"])
     interrupted = None
+    stage = "parse"
     try:
         categories, brands = load_dictionaries()
         search.parsed = parse_query(search.raw_query, categories, brands)
         search.save(update_fields=["parsed"])
 
+        stage = "products"
         _set_step(search, "Подбор товаров")
         products = catalog_services.search_products(search.parsed)
         product_ids = [getattr(product, "pk", product) for product in products]
 
+        stage = "offers"
         _set_step(search, "Поиск предложений")
         offers = catalog_services.get_offers(product_ids) if product_ids else []
 
+        stage = "ranking"
         _set_step(search, "Расчёт доставки и оценка")
         ranking.rank_and_save(search, within_budget(offers, search.parsed), deadline)
 
         search.status = "done"
     except Exception:
-        logger.exception("Ошибка в run_search для запроса %s", search_id)
+        logger.exception("Ошибка в run_search для запроса %s (этап %s)", search_id, stage)
         search.status = "failed"
+        _remember_error(search, stage)
     except (SystemExit, KeyboardInterrupt) as exc:
         logger.warning("Запрос %s прерван: %s", search_id, str(exc) or type(exc).__name__)
         search.status = "failed"
+        _remember_error(search, "interrupted")
         interrupted = exc
     search.step = ""
     search.finished_at = timezone.now()

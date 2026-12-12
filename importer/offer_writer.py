@@ -8,7 +8,7 @@ from typing import NamedTuple
 from django.db import transaction
 
 from catalog.matching import match_offers
-from catalog.models import Offer, PriceHistory
+from catalog.models import Offer, PriceHistory, Product
 
 from .normalizer import NormalizedOffer
 
@@ -56,6 +56,21 @@ def _match_unlinked(chunk: list, known: dict) -> dict:
     return dict(zip((item.external_id for item in unlinked), match_offers(unlinked)))
 
 
+def _fill_product_images(chunk: list, known: dict, product_ids: dict) -> None:
+    pictures = {}
+    for item in chunk:
+        if not item.picture:
+            continue
+        old = known.get(item.external_id)
+        product_id = (old.product_id if old else None) or product_ids.get(item.external_id)
+        if product_id is not None:
+            pictures.setdefault(product_id, item.picture)
+    if not pictures:
+        return
+    for product_id in Product.objects.filter(pk__in=pictures, image_url="").values_list("pk", flat=True):
+        Product.objects.filter(pk=product_id, image_url="").update(image_url=pictures[product_id])
+
+
 def _write_chunk(shop, chunk: list, seen_at, stats: WriteStats, reactivate_before=None) -> None:
     known = {
         external_id: KnownOffer(pk, content_hash, price, in_stock, product_id, is_active, last_seen_at)
@@ -65,6 +80,7 @@ def _write_chunk(shop, chunk: list, seen_at, stats: WriteStats, reactivate_befor
                      "last_seen_at")
     }
     product_ids = _match_unlinked(chunk, known)
+    _fill_product_images(chunk, known, product_ids)
     created, changed, unchanged_ids, history, linked, reactivated_ids = [], [], [], [], [], []
 
     for item in chunk:

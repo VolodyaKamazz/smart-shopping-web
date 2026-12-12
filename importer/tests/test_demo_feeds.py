@@ -3,6 +3,7 @@ from django.db.models import Count
 from django.test import TestCase
 
 from catalog.models import Offer, Product, Shop
+from catalog.normalize import normalize_brand
 from demo_data.build_demo_data import PRODUCTS
 from importer.services import import_shop
 from importer.yml_parser import iter_offers
@@ -62,7 +63,8 @@ class DemoFeedsImportTests(TestCase):
         self.import_all()
         for product in PRODUCTS:
             with self.subTest(model=product["model"]):
-                found = Product.objects.get(model=product["model"])
+                found = Product.objects.get(model=product["model"],
+                                            brand__normalized_name=normalize_brand(product["vendor"]))
                 self.assertEqual(found.category.slug, product["cat"])
                 self.assertEqual(found.brand.name, product["vendor"])
                 self.assertEqual(found.offers.count(), len(product["shops"]))
@@ -73,4 +75,4 @@ class DemoFeedsImportTests(TestCase):
         links = list(Offer.objects.order_by("pk").values_list("pk", "product_id"))
         self.import_all()
         self.assertEqual(list(Product.objects.order_by("pk").values()), products)
-        self.assertEqual(list(Offer.objects.order_by("pk").values_list("pk", "product_id")), links)
+        self.assertEqual(list(Offer.objects.order_by("pk").values_list("pk", "product_id")), links)

@@ -14,6 +14,7 @@ MAX_WARRANTY_MONTHS = 1200
 MAX_EXTERNAL_ID_LEN = 100
 MAX_URL_LEN = 2048
 MAX_TITLE_LEN = 500
+MAX_PICTURE_LEN = 500
 
 RUB_CODES = {"RUR", "RUB"}
 FALSE_VALUES = {"false", "0", "no", "нет", "-", "\u2212"}
@@ -41,6 +42,7 @@ class NormalizedOffer:
     model: str
     vendor_code: str
     barcodes: tuple
+    picture: str = ""
 
     def content_hash(self) -> str:
         values = [getattr(self, name) for name in _HASHED_FIELDS]
@@ -48,7 +50,7 @@ class NormalizedOffer:
         return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
 
-_HASHED_FIELDS = tuple(field.name for field in fields(NormalizedOffer))
+_HASHED_FIELDS = tuple(field.name for field in fields(NormalizedOffer) if field.name != "picture")
 
 
 def _clean(text: str) -> str:
@@ -124,6 +126,16 @@ def _check_url(url: str) -> str:
     return url
 
 
+def _check_picture(url: str) -> str:
+    try:
+        parsed = urlparse(url)
+    except ValueError:
+        return ""
+    if parsed.scheme not in ("http", "https") or not parsed.netloc or len(url) > MAX_PICTURE_LEN:
+        return ""
+    return url
+
+
 def _model_from_name(name: str, vendor: str, vendor_code: str) -> str:
     found = re.search(rf"(?<!\w){re.escape(vendor)}(?!\w)", name, re.IGNORECASE)
     model = name[found.end():].strip() if found else name
@@ -177,4 +189,5 @@ def normalize_offer(raw: RawOffer, category_map: dict) -> NormalizedOffer:
         model=model,
         vendor_code=_clean(raw.vendor_code),
         barcodes=tuple(dict.fromkeys(raw.barcodes)),
-    )
+        picture=_check_picture(raw.picture),
+    )

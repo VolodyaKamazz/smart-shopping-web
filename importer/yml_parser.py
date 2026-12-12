@@ -21,6 +21,7 @@ class RawOffer:
     vendor_code: str = ""
     warranty_days: str = ""
     weight: str = ""
+    picture: str = ""
     params: list = field(default_factory=list)
     barcodes: list = field(default_factory=list)
 
@@ -51,6 +52,7 @@ def _raw_offer(offer: Element) -> RawOffer:
         vendor_code=_text(offer, "vendorCode"),
         warranty_days=_text(offer, "warranty-days"),
         weight=_text(offer, "weight"),
+        picture=_text(offer, "picture"),
         params=[(param.get("name") or "", param.get("unit") or "", param.text or "")
                 for param in offer.findall("param")],
         barcodes=_barcodes(offer),
@@ -68,4 +70,4 @@ def iter_offers(feed: IO[bytes]) -> Iterator[RawOffer]:
             yield _raw_offer(node)
             node.clear()
             if open_nodes:
-                open_nodes[-1].remove(node)
+                open_nodes[-1].remove(node)

@@ -11,7 +11,8 @@
      за 500 г для тарифного пояса, определённого по расстоянию между хабами,
      умноженный на число полных/неполных 500 г и на НДС 22% -> zone_rates.json.
   4. Записывает категории, бренды, магазины (categories.json, brands.json, shops.json).
-  5. Генерирует три YML-фида магазинов -> static/demo_feeds/*.yml.
+  5. Рисует SVG-иконку каждого товара -> static/demo_images/*.svg (demo_data/product_icons.py).
+  6. Генерирует три YML-фида магазинов -> static/demo_feeds/*.yml.
 
 Реальные данные: города, регионы, координаты, население, тарифы ФАС, модели
 товаров. Тестовые значения (помечены в SOURCES.md): цены и наличие в фидах,
@@ -30,6 +31,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from catalog.normalize import normalize_brand
+from demo_data.catalog_extra import assign_shops, build_extra_offers, extra_brands, extra_products
+from demo_data.product_icons import picture_url, write_icons
 DATA = ROOT / "demo_data"
 FEEDS = ROOT / "static" / "demo_feeds"
 
@@ -165,6 +168,26 @@ CATEGORIES = [
      "keywords": "планшет, планшеты, планшетный компьютер, айпад"},
     {"slug": "headphones", "name": "Наушники", "parent": "electronics",
      "keywords": "наушники, наушник, гарнитура, беспроводные наушники, tws, вкладыши"},
+    {"slug": "smartwatches", "name": "Смарт-часы и браслеты", "parent": "electronics",
+     "keywords": "смарт-часы, умные часы, смарт часы, часы, фитнес-браслет, браслет, apple watch"},
+    {"slug": "tvs", "name": "Телевизоры", "parent": "electronics",
+     "keywords": "телевизор, телевизоры, тв, смарт тв, tv, oled, qled"},
+    {"slug": "consoles", "name": "Игровые консоли", "parent": "electronics",
+     "keywords": "консоль, игровая консоль, приставка, playstation, ps5, xbox, nintendo, switch, steam deck"},
+    {"slug": "gpus", "name": "Видеокарты", "parent": "electronics",
+     "keywords": "видеокарта, видеокарты, gpu, geforce, radeon, rtx"},
+    {"slug": "ssd", "name": "SSD-накопители", "parent": "electronics",
+     "keywords": "ssd, накопитель, твердотельный накопитель, nvme, m.2, диск"},
+    {"slug": "routers", "name": "Wi-Fi роутеры", "parent": "electronics",
+     "keywords": "роутер, роутеры, маршрутизатор, wi-fi, вайфай, wifi"},
+    {"slug": "monitors", "name": "Мониторы", "parent": "electronics",
+     "keywords": "монитор, мониторы, дисплей, игровой монитор"},
+    {"slug": "appliances", "name": "Бытовая техника", "parent": None,
+     "keywords": "бытовая техника, техника для дома"},
+    {"slug": "washers", "name": "Стиральные машины", "parent": "appliances",
+     "keywords": "стиральная машина, стиральные машины, стиралка, стирка"},
+    {"slug": "fridges", "name": "Холодильники", "parent": "appliances",
+     "keywords": "холодильник, холодильники, морозильник"},
 ]
 
 BRANDS = ["Apple", "Samsung", "Xiaomi", "POCO", "Honor", "Huawei", "OPPO", "vivo",
@@ -177,7 +200,7 @@ BRANDS = ["Apple", "Samsung", "Xiaomi", "POCO", "Honor", "Huawei", "OPPO", "vivo
 # kg: ТЕСТОВЫЙ вес с упаковкой; shops: в каких фидах есть товар.
 CL, DN, DR = "citilink", "dns", "2droida"
 ALL = (CL, DN, DR)
-PRODUCTS = [
+BASE_PRODUCTS = [
     # смартфоны
     dict(cat="smartphones", type="Смартфон", vendor="Samsung", model="Galaxy S24 8/256GB", code="SM-S921B",
          params=[("Диагональ экрана", "6.2", "дюйм"), ("Оперативная память", "8", "ГБ"), ("Встроенная память", "256", "ГБ")],
@@ -238,6 +261,11 @@ PRODUCTS = [
          base=14990, kg=0.2, shops=(DR,)),
 ]
 
+EXTRA_PRODUCTS = extra_products()
+assign_shops(EXTRA_PRODUCTS)
+PRODUCTS = BASE_PRODUCTS + EXTRA_PRODUCTS
+BRANDS += extra_brands(EXTRA_PRODUCTS, known=BRANDS, normalize=normalize_brand)
+
 # Базовые коэффициенты цены по магазинам (тестовые).
 PRICE_FACTOR = {CL: 1.00, DN: 0.97, DR: 1.03}
 
@@ -247,7 +275,9 @@ SHOPS = [
         "rating": "4.70", "rating_count": 18450, "return_days": 7, "warranty_months": 12,
         "payment_methods": ["card_online", "card_on_receipt", "cash", "sbp"],
         "refresh_hours": 6, "feed_file": "citilink.yml", "style": "vendor.model",
-        "cat_ids": {"smartphones": 11, "laptops": 12, "tablets": 13, "headphones": 14, "electronics": 1},
+        "cat_ids": {"smartphones": 11, "laptops": 12, "tablets": 13, "headphones": 14, "electronics": 1,
+                    "smartwatches": 15, "tvs": 16, "consoles": 17, "gpus": 18, "ssd": 19, "routers": 20,
+                    "monitors": 21, "appliances": 22, "washers": 23, "fridges": 24},
         "search_url": "https://www.citilink.ru/search/?text={q}", "id_prefix": "CL",
         "delivery_rules": [
             {"city": None, "cost": "499.00", "free_from": "7000.00", "min_days": 2, "max_days": 6},
@@ -262,7 +292,9 @@ SHOPS = [
         "rating": "4.60", "rating_count": 9210, "return_days": 7, "warranty_months": 12,
         "payment_methods": ["card_online", "card_on_receipt", "cash"],
         "refresh_hours": 6, "feed_file": "dns.yml", "style": "name",
-        "cat_ids": {"smartphones": 101, "laptops": 102, "tablets": 103, "headphones": 104, "electronics": 100},
+        "cat_ids": {"smartphones": 101, "laptops": 102, "tablets": 103, "headphones": 104, "electronics": 100,
+                    "smartwatches": 105, "tvs": 106, "consoles": 107, "gpus": 108, "ssd": 109, "routers": 110,
+                    "monitors": 111, "appliances": 112, "washers": 113, "fridges": 114},
         "search_url": "https://www.dns-shop.ru/search/?q={q}", "id_prefix": "DN",
         "delivery_rules": [
             {"city": None, "cost": "399.00", "free_from": "10000.00", "min_days": 3, "max_days": 8},
@@ -278,12 +310,23 @@ SHOPS = [
         "rating": "4.90", "rating_count": 14, "return_days": 7, "warranty_months": 12,
         "payment_methods": ["card_online", "cash", "sbp"],
         "refresh_hours": 12, "feed_file": "2droida.yml", "style": "vendor.model",
-        "cat_ids": {"smartphones": 5001, "laptops": 5002, "tablets": 5003, "headphones": 5004, "electronics": 5000},
+        "cat_ids": {"smartphones": 5001, "laptops": 5002, "tablets": 5003, "headphones": 5004, "electronics": 5000,
+                    "smartwatches": 5005, "tvs": 5006, "consoles": 5007, "gpus": 5008, "ssd": 5009,
+                    "routers": 5010, "monitors": 5011, "appliances": 5012, "washers": 5013, "fridges": 5014},
         # реальные разделы каталога 2droida.ru
         "section_urls": {"smartphones": "https://2droida.ru/catalog/smartfony/",
                          "laptops": "https://2droida.ru/catalog/noutbuki/",
                          "tablets": "https://2droida.ru/catalog/planshety/",
-                         "headphones": "https://2droida.ru/catalog/naushniki-i-garnitury/"},
+                         "headphones": "https://2droida.ru/catalog/naushniki-i-garnitury/",
+                         "smartwatches": "https://2droida.ru/catalog/smart-chasy-i-braslety/",
+                         "tvs": "https://2droida.ru/catalog/televizory/",
+                         "consoles": "https://2droida.ru/catalog/igrovye-konsoli/",
+                         "gpus": "https://2droida.ru/catalog/videokarty/",
+                         "ssd": "https://2droida.ru/catalog/ssd-nakopiteli/",
+                         "routers": "https://2droida.ru/catalog/wi-fi-routery/",
+                         "monitors": "https://2droida.ru/catalog/monitory/",
+                         "washers": "https://2droida.ru/catalog/stiralnye-mashiny/",
+                         "fridges": "https://2droida.ru/catalog/holodilniki/"},
         "id_prefix": "DR",
         "delivery_rules": [
             {"city": None, "cost": "600.00", "free_from": "15000.00", "min_days": 3, "max_days": 9},
@@ -317,7 +360,7 @@ def build_offers():
     rnd = random.Random(20261029)
     result = {s["key"]: [] for s in SHOPS}
     counters = {s["key"]: 0 for s in SHOPS}
-    for prod in PRODUCTS:
+    for prod in BASE_PRODUCTS:
         for shop in SHOPS:
             if shop["key"] not in prod["shops"]:
                 continue
@@ -329,7 +372,11 @@ def build_offers():
             result[shop["key"]].append({
                 "id": f'{shop["id_prefix"]}{1000 + counters[shop["key"]]}',
                 "prod": prod, "price": price, "old": old, "available": available,
+                "no_weight": shop["key"] == DN and prod["cat"] == "laptops",
             })
+    id_prefix = {s["key"]: s["id_prefix"] for s in SHOPS}
+    for key, offers in build_extra_offers(EXTRA_PRODUCTS, counters, id_prefix).items():
+        result[key].extend(offers)
     return result
 
 
@@ -350,9 +397,11 @@ def build_feed(shop, offers):
     sub(cur, "currency", id="RUR", rate=1)
     cats = sub(sh, "categories")
     ids = shop["cat_ids"]
-    sub(cats, "category", CATEGORY_NAMES["electronics"], id=ids["electronics"])
-    for slug in ("smartphones", "laptops", "tablets", "headphones"):
-        sub(cats, "category", CATEGORY_NAMES[slug], id=ids[slug], parentId=ids["electronics"])
+    for category in CATEGORIES:
+        if category["parent"] is None:
+            sub(cats, "category", category["name"], id=ids[category["slug"]])
+        else:
+            sub(cats, "category", category["name"], id=ids[category["slug"]], parentId=ids[category["parent"]])
     off = sub(sh, "offers")
 
     def one(o):
@@ -362,6 +411,7 @@ def build_feed(shop, offers):
             attrs["type"] = "vendor.model"
         e = sub(off, "offer", **attrs)
         sub(e, "url", offer_url(shop, prod))
+        sub(e, "picture", picture_url(prod))
         sub(e, "price", o["price"])
         if o["old"]:
             sub(e, "oldprice", o["old"])
@@ -380,9 +430,8 @@ def build_feed(shop, offers):
         if prod["code"]:
             sub(e, "vendorCode", prod["code"])
         sub(e, "manufacturer_warranty", "true")
-        sub(e, "warranty-days", "P1Y")
-        # DNS не передаёт вес ноутбуков: проверка запасного веса по классу категории
-        if not (shop["key"] == DN and prod["cat"] == "laptops"):
+        sub(e, "warranty-days", f'P{prod.get("warranty", 12) // 12}Y')
+        if not o["no_weight"]:
             sub(e, "weight", f'{prod["kg"]:.3f}')
         for name, value, unit in prod["params"]:
             if unit:
@@ -438,6 +487,7 @@ def main():
     dump("categories.json", CATEGORIES)
     dump("brands.json", [{"name": b, "normalized_name": normalize_brand(b)} for b in BRANDS])
 
+    write_icons(PRODUCTS)
     offers = build_offers()
     shops_json = []
     for shop in SHOPS:
@@ -463,4 +513,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    main()

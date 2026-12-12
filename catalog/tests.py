@@ -11,6 +11,7 @@ from django.urls import reverse
 from catalog.models import Brand, Category, Shop
 from catalog.normalize import normalize_brand
 from delivery.models import City
+from demo_data.build_demo_data import BRANDS, CATEGORIES
 from importer.yml_parser import iter_offers
 
 FEEDS_DIR = settings.DEMO_FEEDS_DIR
@@ -41,8 +42,8 @@ class DemoDataLoadTests(TestCase):
 
     def test_counts(self):
         self.assertEqual(City.objects.count(), 46)
-        self.assertEqual(Category.objects.count(), 5)
-        self.assertEqual(Brand.objects.count(), 14)
+        self.assertEqual(Category.objects.count(), len(CATEGORIES))
+        self.assertEqual(Brand.objects.count(), len(BRANDS))
         self.assertEqual(Shop.objects.count(), 3)
 
     def test_idempotent(self):
@@ -54,7 +55,11 @@ class DemoDataLoadTests(TestCase):
         root = Category.objects.get(slug="electronics")
         self.assertIsNone(root.parent)
         self.assertEqual(set(root.children.values_list("slug", flat=True)),
-                         {"smartphones", "laptops", "tablets", "headphones"})
+                         {"smartphones", "laptops", "tablets", "headphones", "smartwatches", "tvs", "consoles",
+                          "gpus", "ssd", "routers", "monitors"})
+        appliances = Category.objects.get(slug="appliances")
+        self.assertIsNone(appliances.parent)
+        self.assertEqual(set(appliances.children.values_list("slug", flat=True)), {"washers", "fridges"})
         self.assertTrue(all(c.keywords for c in Category.objects.all()))
 
     def test_shops_have_feed_origin_and_rules(self):
@@ -92,7 +97,7 @@ class DemoFeedsTests(TestCase):
     def test_feeds_are_wellformed_and_unique_ids(self):
         for fname in FEED_FILES:
             offers = feed_offers(fname)
-            self.assertEqual(len(feed_category_ids(fname)), 5, fname)
+            self.assertEqual(len(feed_category_ids(fname)), len(CATEGORIES), fname)
             ids = [o.id for o in offers]
             self.assertEqual(len(ids), len(set(ids)), fname)
             self.assertGreaterEqual(len(offers), 16, fname)

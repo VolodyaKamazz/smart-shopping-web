@@ -54,5 +54,325 @@
   {
     "name": "JBL",
     "normalized_name": "jbl"
+  },
+  {
+    "name": "realme",
+    "normalized_name": "realme"
+  },
+  {
+    "name": "Infinix",
+    "normalized_name": "infinix"
+  },
+  {
+    "name": "Tecno",
+    "normalized_name": "tecno"
+  },
+  {
+    "name": "Google",
+    "normalized_name": "google"
+  },
+  {
+    "name": "Nothing",
+    "normalized_name": "nothing"
+  },
+  {
+    "name": "OnePlus",
+    "normalized_name": "oneplus"
+  },
+  {
+    "name": "Motorola",
+    "normalized_name": "motorola"
+  },
+  {
+    "name": "MSI",
+    "normalized_name": "msi"
+  },
+  {
+    "name": "Dell",
+    "normalized_name": "dell"
+  },
+  {
+    "name": "Machenike",
+    "normalized_name": "machenike"
+  },
+  {
+    "name": "DEXP",
+    "normalized_name": "dexp"
+  },
+  {
+    "name": "Beats",
+    "normalized_name": "beats"
+  },
+  {
+    "name": "Marshall",
+    "normalized_name": "marshall"
+  },
+  {
+    "name": "Bose",
+    "normalized_name": "bose"
+  },
+  {
+    "name": "Sennheiser",
+    "normalized_name": "sennheiser"
+  },
+  {
+    "name": "Logitech",
+    "normalized_name": "logitech"
+  },
+  {
+    "name": "HyperX",
+    "normalized_name": "hyperx"
+  },
+  {
+    "name": "Razer",
+    "normalized_name": "razer"
+  },
+  {
+    "name": "SteelSeries",
+    "normalized_name": "steelseries"
+  },
+  {
+    "name": "Corsair",
+    "normalized_name": "corsair"
+  },
+  {
+    "name": "Edifier",
+    "normalized_name": "edifier"
+  },
+  {
+    "name": "Soundcore",
+    "normalized_name": "soundcore"
+  },
+  {
+    "name": "Beyerdynamic",
+    "normalized_name": "beyerdynamic"
+  },
+  {
+    "name": "Audio-Technica",
+    "normalized_name": "audio technica"
+  },
+  {
+    "name": "QCY",
+    "normalized_name": "qcy"
+  },
+  {
+    "name": "Amazfit",
+    "normalized_name": "amazfit"
+  },
+  {
+    "name": "Garmin",
+    "normalized_name": "garmin"
+  },
+  {
+    "name": "LG",
+    "normalized_name": "lg"
+  },
+  {
+    "name": "Haier",
+    "normalized_name": "haier"
+  },
+  {
+    "name": "TCL",
+    "normalized_name": "tcl"
+  },
+  {
+    "name": "Hisense",
+    "normalized_name": "hisense"
+  },
+  {
+    "name": "Philips",
+    "normalized_name": "philips"
+  },
+  {
+    "name": "Яндекс",
+    "normalized_name": "яндекс"
+  },
+  {
+    "name": "Microsoft",
+    "normalized_name": "microsoft"
+  },
+  {
+    "name": "Nintendo",
+    "normalized_name": "nintendo"
+  },
+  {
+    "name": "Valve",
+    "normalized_name": "valve"
+  },
+  {
+    "name": "Gigabyte",
+    "normalized_name": "gigabyte"
+  },
+  {
+    "name": "Palit",
+    "normalized_name": "palit"
+  },
+  {
+    "name": "KFA2",
+    "normalized_name": "kfa2"
+  },
+  {
+    "name": "Inno3D",
+    "normalized_name": "inno3d"
+  },
+  {
+    "name": "Zotac",
+    "normalized_name": "zotac"
+  },
+  {
+    "name": "Sapphire",
+    "normalized_name": "sapphire"
+  },
+  {
+    "name": "PowerColor",
+    "normalized_name": "powercolor"
+  },
+  {
+    "name": "XFX",
+    "normalized_name": "xfx"
+  },
+  {
+    "name": "ASRock",
+    "normalized_name": "asrock"
+  },
+  {
+    "name": "Intel",
+    "normalized_name": "intel"
+  },
+  {
+    "name": "WD",
+    "normalized_name": "wd"
+  },
+  {
+    "name": "Kingston",
+    "normalized_name": "kingston"
+  },
+  {
+    "name": "Crucial",
+    "normalized_name": "crucial"
+  },
+  {
+    "name": "Lexar",
+    "normalized_name": "lexar"
+  },
+  {
+    "name": "Seagate",
+    "normalized_name": "seagate"
+  },
+  {
+    "name": "Netac",
+    "normalized_name": "netac"
+  },
+  {
+    "name": "Patriot",
+    "normalized_name": "patriot"
+  },
+  {
+    "name": "Silicon Power",
+    "normalized_name": "silicon power"
+  },
+  {
+    "name": "ADATA",
+    "normalized_name": "adata"
+  },
+  {
+    "name": "TeamGroup",
+    "normalized_name": "teamgroup"
+  },
+  {
+    "name": "Solidigm",
+    "normalized_name": "solidigm"
+  },
+  {
+    "name": "TP-Link",
+    "normalized_name": "tp link"
+  },
+  {
+    "name": "Keenetic",
+    "normalized_name": "keenetic"
+  },
+  {
+    "name": "Mercusys",
+    "normalized_name": "mercusys"
+  },
+  {
+    "name": "D-Link",
+    "normalized_name": "d link"
+  },
+  {
+    "name": "Tenda",
+    "normalized_name": "tenda"
+  },
+  {
+    "name": "Netis",
+    "normalized_name": "netis"
+  },
+  {
+    "name": "Zyxel",
+    "normalized_name": "zyxel"
+  },
+  {
+    "name": "AOC",
+    "normalized_name": "aoc"
+  },
+  {
+    "name": "ViewSonic",
+    "normalized_name": "viewsonic"
+  },
+  {
+    "name": "BenQ",
+    "normalized_name": "benq"
+  },
+  {
+    "name": "Titan Army",
+    "normalized_name": "titan army"
+  },
+  {
+    "name": "Indesit",
+    "normalized_name": "indesit"
+  },
+  {
+    "name": "Candy",
+    "normalized_name": "candy"
+  },
+  {
+    "name": "Hotpoint",
+    "normalized_name": "hotpoint"
+  },
+  {
+    "name": "Beko",
+    "normalized_name": "beko"
+  },
+  {
+    "name": "Hansa",
+    "normalized_name": "hansa"
+  },
+  {
+    "name": "Weissgauff",
+    "normalized_name": "weissgauff"
+  },
+  {
+    "name": "Zanussi",
+    "normalized_name": "zanussi"
+  },
+  {
+    "name": "Electrolux",
+    "normalized_name": "electrolux"
+  },
+  {
+    "name": "ATLANT",
+    "normalized_name": "atlant"
+  },
+  {
+    "name": "Pozis",
+    "normalized_name": "pozis"
+  },
+  {
+    "name": "Бирюса",
+    "normalized_name": "бирюса"
+  },
+  {
+    "name": "Midea",
+    "normalized_name": "midea"
   }
 ]

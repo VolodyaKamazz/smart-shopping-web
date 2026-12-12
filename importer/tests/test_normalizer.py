@@ -216,10 +216,13 @@ class ContentHashTests(SimpleTestCase):
             "params": {"a": {"value": "b", "unit": ""}}, "category_slug": "laptops", "vendor": "V",
             "model": "M", "vendor_code": "C", "barcodes": ("2",),
         }
-        self.assertEqual(set(other_values), {field.name for field in fields(NormalizedOffer)})
+        self.assertEqual(set(other_values), {field.name for field in fields(NormalizedOffer)} - {"picture"})
         for name, value in other_values.items():
             with self.subTest(field=name):
                 self.assertNotEqual(replace(base, **{name: value}).content_hash(), base.content_hash())
+
+    def test_picture_is_not_part_of_hash(self):
+        self.assertEqual(normalize(picture="http://x.example/a.svg").content_hash(), normalize().content_hash())
 
     def test_insignificant_difference_in_price_notation_keeps_hash(self):
         self.assertEqual(normalize(price="1000").content_hash(), normalize(price="1000.00").content_hash())

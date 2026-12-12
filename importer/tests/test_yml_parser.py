@@ -5,6 +5,7 @@ from xml.etree.ElementTree import ParseError
 
 from django.test import SimpleTestCase
 
+from demo_data.build_demo_data import PRODUCTS
 from importer.yml_parser import RawOffer, iter_offers
 
 from .helpers import demo_feed, feed_xml, many_offers_feed, offer_xml
@@ -73,7 +74,8 @@ class IterOffersTests(SimpleTestCase):
 
     def test_dtd_reference_of_demo_feeds_is_not_fetched(self):
         self.assertIn(b"shops.dtd", demo_feed("citilink.yml"))
-        self.assertEqual(len(parse(demo_feed("citilink.yml"))), 16)
+        in_citilink = sum("citilink" in product["shops"] for product in PRODUCTS)
+        self.assertEqual(len(parse(demo_feed("citilink.yml"))), in_citilink)
 
     def test_feed_without_offers(self):
         self.assertEqual(parse(feed_xml()), [])

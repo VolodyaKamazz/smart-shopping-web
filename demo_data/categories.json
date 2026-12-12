@@ -28,5 +28,65 @@
     "name": "Наушники",
     "parent": "electronics",
     "keywords": "наушники, наушник, гарнитура, беспроводные наушники, tws, вкладыши"
+  },
+  {
+    "slug": "smartwatches",
+    "name": "Смарт-часы и браслеты",
+    "parent": "electronics",
+    "keywords": "смарт-часы, умные часы, смарт часы, часы, фитнес-браслет, браслет, apple watch"
+  },
+  {
+    "slug": "tvs",
+    "name": "Телевизоры",
+    "parent": "electronics",
+    "keywords": "телевизор, телевизоры, тв, смарт тв, tv, oled, qled"
+  },
+  {
+    "slug": "consoles",
+    "name": "Игровые консоли",
+    "parent": "electronics",
+    "keywords": "консоль, игровая консоль, приставка, playstation, ps5, xbox, nintendo, switch, steam deck"
+  },
+  {
+    "slug": "gpus",
+    "name": "Видеокарты",
+    "parent": "electronics",
+    "keywords": "видеокарта, видеокарты, gpu, geforce, radeon, rtx"
+  },
+  {
+    "slug": "ssd",
+    "name": "SSD-накопители",
+    "parent": "electronics",
+    "keywords": "ssd, накопитель, твердотельный накопитель, nvme, m.2, диск"
+  },
+  {
+    "slug": "routers",
+    "name": "Wi-Fi роутеры",
+    "parent": "electronics",
+    "keywords": "роутер, роутеры, маршрутизатор, wi-fi, вайфай, wifi"
+  },
+  {
+    "slug": "monitors",
+    "name": "Мониторы",
+    "parent": "electronics",
+    "keywords": "монитор, мониторы, дисплей, игровой монитор"
+  },
+  {
+    "slug": "appliances",
+    "name": "Бытовая техника",
+    "parent": null,
+    "keywords": "бытовая техника, техника для дома"
+  },
+  {
+    "slug": "washers",
+    "name": "Стиральные машины",
+    "parent": "appliances",
+    "keywords": "стиральная машина, стиральные машины, стиралка, стирка"
+  },
+  {
+    "slug": "fridges",
+    "name": "Холодильники",
+    "parent": "appliances",
+    "keywords": "холодильник, холодильники, морозильник"
   }
 ]

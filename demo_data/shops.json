@@ -20,7 +20,17 @@
       "12": "laptops",
       "13": "tablets",
       "14": "headphones",
-      "1": "electronics"
+      "1": "electronics",
+      "15": "smartwatches",
+      "16": "tvs",
+      "17": "consoles",
+      "18": "gpus",
+      "19": "ssd",
+      "20": "routers",
+      "21": "monitors",
+      "22": "appliances",
+      "23": "washers",
+      "24": "fridges"
     },
     "delivery_rules": [
       {
@@ -82,7 +92,17 @@
       "102": "laptops",
       "103": "tablets",
       "104": "headphones",
-      "100": "electronics"
+      "100": "electronics",
+      "105": "smartwatches",
+      "106": "tvs",
+      "107": "consoles",
+      "108": "gpus",
+      "109": "ssd",
+      "110": "routers",
+      "111": "monitors",
+      "112": "appliances",
+      "113": "washers",
+      "114": "fridges"
     },
     "delivery_rules": [
       {
@@ -144,7 +164,17 @@
       "5002": "laptops",
       "5003": "tablets",
       "5004": "headphones",
-      "5000": "electronics"
+      "5000": "electronics",
+      "5005": "smartwatches",
+      "5006": "tvs",
+      "5007": "consoles",
+      "5008": "gpus",
+      "5009": "ssd",
+      "5010": "routers",
+      "5011": "monitors",
+      "5012": "appliances",
+      "5013": "washers",
+      "5014": "fridges"
     },
     "delivery_rules": [
       {

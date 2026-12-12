@@ -7,6 +7,15 @@ CATEGORY_WEIGHT_KG = {
     "smartphones": Decimal("0.5"),
     "tablets": Decimal("1"),
     "laptops": Decimal("3"),
+    "smartwatches": Decimal("0.5"),
+    "ssd": Decimal("0.5"),
+    "routers": Decimal("1"),
+    "gpus": Decimal("2"),
+    "consoles": Decimal("5"),
+    "monitors": Decimal("5"),
+    "tvs": Decimal("15"),
+    "washers": Decimal("60"),
+    "fridges": Decimal("60"),
 }
 
 

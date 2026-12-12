@@ -222,4 +222,4 @@ class ContentHashTests(SimpleTestCase):
                 self.assertNotEqual(replace(base, **{name: value}).content_hash(), base.content_hash())
 
     def test_insignificant_difference_in_price_notation_keeps_hash(self):
-        self.assertEqual(normalize(price="1000").content_hash(), normalize(price="1000.00").content_hash())
+        self.assertEqual(normalize(price="1000").content_hash(), normalize(price="1000.00").content_hash())

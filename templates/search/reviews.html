@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+
+{% block title %}Отзывы: {{ name }} — Умный Шопинг{% endblock %}
+
+{% block content %}
+<section class="rv-head">
+  <div class="rv-head-img">{% if image_url %}<img src="{{ image_url }}" alt="" onerror="this.parentNode.textContent='🖼'">{% else %}🖼{% endif %}</div>
+  <div class="rv-head-info">
+    <h1 class="rv-head-title">{{ name }}</h1>
+    <div class="rv-head-rating">
+      {% if average %}
+        <span class="rv-star" aria-hidden="true">★</span>
+        <b>{{ average }}</b>
+        <span class="text-muted-2">({{ total_text }})</span>
+      {% else %}
+        <span class="text-muted-2">Пока нет оценок</span>
+      {% endif %}
+    </div>
+  </div>
+  {% if summary.total %}
+  <form method="get" class="rv-sort">
+    {% for key, value in request.GET.items %}{% if key != "sort" and key != "page" %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endif %}{% endfor %}
+    <label class="visually-hidden" for="rv-sort">Сортировка отзывов</label>
+    <select id="rv-sort" name="sort" class="rv-select" onchange="this.form.submit()">
+      {% for key, label in sorts %}<option value="{{ key }}"{% if key == sort %} selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+    <noscript><button class="btn btn-sm btn-outline-secondary ms-2" type="submit">Показать</button></noscript>
+  </form>
+  {% endif %}
+</section>
+
+<nav class="rv-tabs" aria-label="Фильтр отзывов">
+  {% for t in summary.tabs %}
+  <a class="rv-tab{% if t.key == tab %} active{% endif %}" href="{% querystring tab=t.key page=None %}"{% if t.key == tab %} aria-current="page"{% endif %}>{{ t.label }} ({{ t.count_text }})</a>
+  {% endfor %}
+</nav>
+
+{% for r in page %}
+<article class="rv-card" id="review-{{ r.id|default:forloop.counter }}">
+  <div class="rv-author">
+    <div class="rv-avatar" aria-hidden="true">{{ r.initials }}</div>
+    <div>
+      <div class="rv-name">{{ r.author }}</div>
+      {% if r.shop %}<div class="rv-date">{{ r.shop }}</div>{% endif %}
+      {% if r.date %}<time class="rv-date" datetime="{{ r.date|date:'Y-m-d' }}">{{ r.date|date:"d.m.Y" }}</time>{% endif %}
+    </div>
+  </div>
+  <div class="rv-body">
+    <div class="rv-stars" role="img" aria-label="Оценка {{ r.rating }} из 5">{% for on in r.stars %}<span class="{% if on %}on{% endif %}">★</span>{% endfor %}</div>
+    <p class="rv-text">{{ r.text|linebreaksbr }}</p>
+    {% if r.photos %}
+    <div class="rv-photos">
+      {% for url in r.photos %}<a href="{{ url }}" target="_blank" rel="noopener"><img src="{{ url }}" alt="Фото к отзыву {{ forloop.counter }}" loading="lazy"></a>{% endfor %}
+    </div>
+    {% endif %}
+  </div>
+  <div class="rv-actions">
+    {% if r.likes or r.dislikes %}<span class="rv-vote" aria-label="Полезно: {{ r.likes }}">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></svg>
+      {{ r.likes }}
+    </span>
+    <span class="rv-vote" aria-label="Бесполезно: {{ r.dislikes }}">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 14V2"/><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"/></svg>
+      {{ r.dislikes }}
+    </span>{% endif %}
+    <details class="rv-menu">
+      <summary aria-label="Действия с отзывом">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>
+      </summary>
+      <div class="rv-menu-list">
+        <button type="button" data-copy-link="#review-{{ r.id|default:forloop.counter }}">Скопировать ссылку на отзыв</button>
+      </div>
+    </details>
+  </div>
+</article>
+{% empty %}
+<div class="state-box">
+  {% if summary.total %}
+    {% if tab == "photo" %}
+      <div class="fw-semibold mb-1">Отзывов с фото пока нет</div>
+    {% else %}
+      <div class="fw-semibold mb-1">Отзывов с оценкой 3 и ниже нет</div>
+    {% endif %}
+    <div class="text-muted mb-3">Остальные отзывы — во вкладке «Все отзывы».</div>
+    <a class="btn-find text-decoration-none" href="{% querystring tab='all' page=None %}">Показать все отзывы</a>
+  {% else %}
+    <div class="fw-semibold mb-1">У этого товара пока нет отзывов</div>
+    <div class="text-muted">Отзывы появятся здесь, когда покупатели их оставят.</div>
+  {% endif %}
+</div>
+{% endfor %}
+
+{% if page.has_other_pages %}
+<nav class="rv-pager" aria-label="Страницы отзывов">
+  {% if page.has_previous %}<a class="rv-page-btn" href="{% querystring page=page.previous_page_number %}">← Назад</a>{% endif %}
+  <span class="text-muted-2">Страница {{ page.number }} из {{ page.paginator.num_pages }}</span>
+  {% if page.has_next %}<a class="rv-page-btn" href="{% querystring page=page.next_page_number %}">Дальше →</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

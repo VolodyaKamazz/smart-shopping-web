@@ -110,4 +110,4 @@ class Command(BaseCommand):
                         "free_from": Decimal(r["free_from"]) if r["free_from"] else None,
                         "min_days": r["min_days"], "max_days": r["max_days"]})
                 rule_flags.append(created)
-        return self._count(shop_flags), self._count(rule_flags)
+        return self._count(shop_flags), self._count(rule_flags)

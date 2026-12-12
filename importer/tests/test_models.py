@@ -10,4 +10,4 @@ class ImportRunSummaryTests(SimpleTestCase):
 
     def test_summary_ignores_other_keys_and_empty_stats(self):
         self.assertEqual(ImportRun(stats={"created": 1, "error_samples": ["1: нет цены"]}).summary(), "создано 1")
-        self.assertEqual(ImportRun(stats={}).summary(), "")
+        self.assertEqual(ImportRun(stats={}).summary(), "")

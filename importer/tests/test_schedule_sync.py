@@ -78,4 +78,4 @@ class SyncAllSchedulesTests(TestCase):
         Schedule.objects.create(name=schedule_name(999999), func=IMPORT_FUNC)
         out = io.StringIO()
         call_command("sync_import_schedule", stdout=out)
-        self.assertIn("создано 1, изменено 0, без изменений 0, удалено лишних 1", out.getvalue())
+        self.assertIn("создано 1, изменено 0, без изменений 0, удалено лишних 1", out.getvalue())

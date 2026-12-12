@@ -90,6 +90,14 @@ def _fail(run: ImportRun, error: str) -> ImportRun:
     return run
 
 
+def _recheck_favorites(shop: Shop) -> None:
+    try:
+        from favorites.services import check_shop_favorites
+        check_shop_favorites(shop)
+    except Exception:
+        logger.exception("%s: не удалось проверить цены избранного", shop.name)
+
+
 def import_shop(shop: Shop, client: httpx.Client) -> ImportRun:
     run, started = start_run(shop)
     if not started:
@@ -111,4 +119,5 @@ def import_shop(shop: Shop, client: httpx.Client) -> ImportRun:
         raise
     run.finished_at = timezone.now()
     run.save()
+    _recheck_favorites(shop)
     return run

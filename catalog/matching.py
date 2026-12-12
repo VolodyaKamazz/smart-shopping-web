@@ -125,4 +125,4 @@ def match_offers(items) -> list:
     _warn_missing_categories(missing_categories)
     logger.debug("Сопоставление: %d предложений, по gtin %d, по match_key %d, новых товаров %d, без категории %d",
                 len(items), by["gtin"], by["key"], by["new"], by["no_category"])
-    return [product.pk if product else None for product in products]
+    return [product.pk if product else None for product in products]

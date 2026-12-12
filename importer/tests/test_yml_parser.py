@@ -116,4 +116,4 @@ class IterOffersTests(SimpleTestCase):
             finally:
                 tracemalloc.stop()
         small, large = peak(2_000), peak(16_000)
-        self.assertLess(large, 2 * small + 200_000)
+        self.assertLess(large, 2 * small + 200_000)

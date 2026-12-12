@@ -3,33 +3,65 @@
 <div class="text-center mt-5" id="wait-box">
   <div class="spinner-border text-primary" role="status" id="spinner"></div>
   <h4 class="mt-3" id="title">Ищем лучшие предложения</h4>
-  <p class="text-muted" id="step">{{ search.step|default:"Подождите, это займёт несколько секунд" }}</p>
-  <div class="alert alert-danger d-none mt-4" id="error-box">
-    Не удалось выполнить поиск.
-    <a href="{% url 'search:home' %}" class="alert-link">Попробовать ещё раз</a>
+  <p class="text-muted mb-1" id="step">{{ search.step|default:"Подождите, это займёт несколько секунд" }}</p>
+  <p class="text-muted small d-none" id="slow">Поиск идёт дольше обычного. Подождите ещё немного, мы продолжаем проверять магазины.</p>
+
+  <div class="error-card mx-auto d-none" id="error-box" role="alert">
+    <div class="error-icon" aria-hidden="true">!</div>
+    <div class="error-main">
+      <div class="error-title" id="error-title"></div>
+      <p class="error-text" id="error-text"></p>
+      <div class="error-actions">
+        <form method="post" action="{% url 'search:start' %}" class="m-0" id="retry-form">
+          {% csrf_token %}
+          <input type="hidden" name="query" value="{{ search.raw_query }}">
+          <button class="btn-find" type="submit">Повторить поиск</button>
+        </form>
+        <a class="btn-ghost" href="{% url 'search:home' %}">Изменить запрос</a>
+      </div>
+      <div class="error-code" id="error-code"></div>
+    </div>
   </div>
 </div>
 
 <script>
   const statusUrl = "{% url 'search:status' search.id %}";
+  const searchId = "{{ search.id }}";
+  const SLOW_AFTER = 20000, GIVE_UP_AFTER = 60000;
+  const startedAt = Date.now();
   let failCount = 0;
 
-  function showError() {
+  function showError(title, text, code) {
     clearInterval(timer);
     document.getElementById('spinner').classList.add('d-none');
     document.getElementById('title').textContent = 'Что-то пошло не так';
     document.getElementById('step').classList.add('d-none');
+    document.getElementById('slow').classList.add('d-none');
+    document.getElementById('error-title').textContent = title;
+    document.getElementById('error-text').textContent = text;
+    document.getElementById('error-code').textContent = 'Код: ' + code + ' · запрос ' + searchId.slice(0, 8);
     document.getElementById('error-box').classList.remove('d-none');
   }
 
   const timer = setInterval(async () => {
+    const elapsed = Date.now() - startedAt;
+    if (elapsed > GIVE_UP_AFTER) {
+      showError('Поиск не завершился вовремя', 'Магазины отвечают слишком долго. Повторите поиск через минуту или уточните запрос, чтобы он нашёл меньше товаров.', 'SEARCH_TIMEOUT');
+      return;
+    }
+    if (elapsed > SLOW_AFTER) document.getElementById('slow').classList.remove('d-none');
     try {
       const response = await fetch(statusUrl);
+      if (response.status === 404) { showError('Поиск не найден', 'Запрос удалён или относится к другому сеансу. Начните новый поиск.', 'HTTP 404'); return; }
+      if (response.status === 403) { showError('Сеанс устарел', 'Обновите страницу или войдите в аккаунт заново, затем повторите поиск.', 'HTTP 403'); return; }
       if (!response.ok) throw new Error('HTTP ' + response.status);
       const data = await response.json();
       failCount = 0;
 
-      if (data.status === 'failed') { showError(); return; }
+      if (data.status === 'failed') {
+        showError('Не удалось выполнить поиск', data.error || 'Сервер не смог подобрать предложения. Повторите поиск.', 'SEARCH_FAILED' + (data.error_stage ? ':' + data.error_stage : ''));
+        return;
+      }
       if (data.step) document.getElementById('step').textContent = data.step;
       if (data.redirect_url) {
         clearInterval(timer);
@@ -37,7 +69,13 @@
       }
     } catch (e) {
       failCount += 1;
-      if (failCount >= 3) showError();  // 3 неудачи подряд - показываем ошибку
+      if (failCount >= 3) {  // 3 неудачи подряд - показываем ошибку
+        const offline = navigator.onLine === false;
+        showError(offline ? 'Нет подключения к интернету' : 'Не удалось связаться с сервером',
+          offline ? 'Проверьте соединение и повторите поиск. Запрос сохранён, повторный поиск запустится с теми же словами.'
+                  : 'Сервер не отвечает на проверку статуса поиска. Подождите немного и повторите поиск.',
+          offline ? 'OFFLINE' : 'NETWORK');
+      }
     }
   }, 1500);
 </script>

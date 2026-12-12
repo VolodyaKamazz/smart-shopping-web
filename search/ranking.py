@@ -1,4 +1,5 @@
 import logging
+from decimal import Decimal
 
 from django.db import transaction
 from django.utils import timezone
@@ -7,7 +8,7 @@ from delivery import services as delivery_services
 from recommender import services as recommender
 
 from .deadline import DELIVERY_BUDGET, Deadline
-from .degraded import DEADLINE_HIT, DELIVERY_FAILED, EXPLANATION_FAILED
+from .degraded import DEADLINE_HIT, DELIVERY_FAILED, EXPLANATION_FAILED, PROFILE_FAILED, RANKING_FAILED
 from .models import SearchResult
 
 logger = logging.getLogger(__name__)
@@ -64,6 +65,59 @@ def offer_input(offer, info):
     }
 
 
+PRIORITY_LABELS = dict(CRITERIA)
+
+
+def simple_rank(offers, budget=None):
+    items = []
+    for offer in offers:
+        total = Decimal(str(offer["price"])) + Decimal(str(offer.get("delivery_price") or 0))
+        if budget is not None and total > Decimal(str(budget)):
+            continue
+        items.append({**offer, "total_price": total, "score": 0.0, "priority": "balanced", "breakdown": {}})
+    items.sort(key=lambda item: (item["total_price"], item["id"]))
+    for position, item in enumerate(items, start=1):
+        item["rank"] = position
+        item["is_recommended"] = position == 1
+    return items
+
+
+def _rank(inputs, profile, degraded):
+    try:
+        return recommender.rank(inputs, profile)
+    except Exception:
+        logger.exception("Не удалось рассчитать оценку предложений")
+        degraded.add(RANKING_FAILED)
+        return simple_rank(inputs, profile.get("budget_max"))
+
+
+def _money(value):
+    return f"{value:,.0f}".replace(",", "\u00a0")
+
+
+def profile_note(facts):
+    if not isinstance(facts, dict):
+        return None
+    profile = facts.get("profile") or {}
+    if not profile.get("applied"):
+        return None
+    budget = profile.get("budget_max")
+    priority = profile.get("priority")
+    chosen = facts.get("priority_source") == "chosen"
+    if budget is None and (priority in (None, "balanced") or chosen):
+        return None
+    parts = []
+    if priority in PRIORITY_LABELS and (priority != "balanced" or budget is not None):
+        parts.append(f"приоритет «{PRIORITY_LABELS[priority]}»" + (" (выбран вручную)" if chosen else ""))
+    if budget is not None:
+        text = f"бюджет до {_money(budget)} ₽"
+        excluded = facts.get("excluded_over_budget") or 0
+        if excluded:
+            text += f", скрыто предложений дороже бюджета: {excluded}"
+        parts.append(text)
+    return "Учтён ваш профиль: " + ", ".join(parts) if parts else None
+
+
 def profile_for(search):
     user = search.user
     priority = user.delivery_priority if user else "balanced"
@@ -97,14 +151,20 @@ def apply_recommendation(search, ranked, offers_by_id, priority, base_facts=None
     search.save(update_fields=["recommended_offer", "explanation", "facts", "degraded"])
 
 
-def rank_and_save(search, offers, deadline=None, priority=None, carry_excluded=0):
+def rank_and_save(search, offers, deadline=None, priority=None, carry_excluded=0, priority_source=None):
     degraded = set()
-    profile = profile_for(search)
+    try:
+        profile = profile_for(search)
+    except Exception:
+        logger.exception("Не удалось загрузить профиль пользователя для запроса %s", search.pk)
+        degraded.add(PROFILE_FAILED)
+        profile = {"priority": "balanced", "budget_max": None}
     if priority in PRIORITIES:
         profile["priority"] = priority
+    source = priority_source or ("chosen" if priority in PRIORITIES else "profile" if search.user_id else "default")
     infos = delivery_map(offers, search.city, profile["priority"], deadline, degraded)
     offers_by_id = {offer.id: offer for offer in offers}
-    ranked = recommender.rank([offer_input(o, infos[o.id]) for o in offers], profile)[:MAX_RESULTS]
+    ranked = _rank([offer_input(o, infos[o.id]) for o in offers], profile, degraded)[:MAX_RESULTS]
 
     rows = [
         SearchResult(
@@ -122,6 +182,9 @@ def rank_and_save(search, offers, deadline=None, priority=None, carry_excluded=0
         "budget_max": None if budget is None else float(budget),
         "excluded_over_budget": carry_excluded + len(offers) - len(ranked) if budget is not None else 0,
         "stale_shops": stale_shop_names([offers_by_id[item["id"]] for item in ranked]),
+        "priority_source": source,
+        "profile": {"applied": search.user_id is not None and PROFILE_FAILED not in degraded,
+                    "priority": profile["priority"], "budget_max": None if budget is None else float(budget)},
     }
     apply_recommendation(search, ranked, offers_by_id, profile["priority"], base_facts, degraded)
     return len(ranked)
@@ -132,7 +195,7 @@ def recalculate(search, priority):
     degraded = set()
     infos = delivery_map([r.offer for r in results], search.city, priority, degraded=degraded)
     inputs = [offer_input(r.offer, infos[r.offer_id]) | {"price": r.item_price} for r in results]
-    ranked = recommender.rank(inputs, {"priority": priority})
+    ranked = _rank(inputs, {"priority": priority}, degraded)
     by_result = {r.offer_id: r for r in results}
     for item in ranked:
         result = by_result[item["id"]]
@@ -145,6 +208,9 @@ def recalculate(search, priority):
         results, ["rank", "score", "breakdown", "is_recommended", "total_price", *DELIVERY_FIELDS])
     kept = ("budget_max", "excluded_over_budget", "stale_shops")
     base_facts = {key: search.facts[key] for key in kept if key in search.facts}
+    base_facts["priority_source"] = "chosen"
+    if isinstance(search.facts.get("profile"), dict):
+        base_facts["profile"] = {**search.facts["profile"], "priority": priority}
     apply_recommendation(search, ranked, {r.offer_id: r.offer for r in results}, priority, base_facts, degraded)
 
 
@@ -153,4 +219,5 @@ def change_city(search, city):
     facts = search.facts if isinstance(search.facts, dict) else {}
     search.city = city
     search.save(update_fields=["city"])
-    rank_and_save(search, offers, priority=facts.get("criterion"), carry_excluded=facts.get("excluded_over_budget") or 0)
+    rank_and_save(search, offers, priority=facts.get("criterion"), carry_excluded=facts.get("excluded_over_budget") or 0,
+                  priority_source=facts.get("priority_source"))

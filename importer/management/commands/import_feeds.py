@@ -41,4 +41,4 @@ class Command(BaseCommand):
             shops = Shop.objects.filter(name__iexact=value)
         if shops.count() != 1:
             raise CommandError(f"Магазин «{value}» не найден или название неоднозначно, укажите id")
-        return shops.get()
+        return shops.get()

@@ -26,6 +26,14 @@ def _non_negative_price(value):
     return number if number.is_finite() and number >= 0 else None
 
 
+def _rating_value(value):
+    try:
+        number = Decimal(str(value).strip().replace(",", "."))
+    except (InvalidOperation, ValueError):
+        return None
+    return number if number.is_finite() and 0 <= number <= 5 else None
+
+
 def _shop_filter(params):
     values = params.getlist("shop") if hasattr(params, "getlist") else [params.get("shop")]
     ids, names = set(), set()
@@ -54,6 +62,7 @@ def select_results(search, params):
     price_min = _non_negative_price(params.get("price_min"))
     price_max = _non_negative_price(params.get("price_max"))
     max_days = _non_negative_int(params.get("delivery_max_days"))
+    rating_min = _rating_value(params.get("rating_min"))
     shop_ids, shop_names = _shop_filter(params)
     if price_min is not None:
         results = [r for r in results if r.item_price >= price_min]
@@ -64,6 +73,8 @@ def select_results(search, params):
                    if r.offer.shop_id in shop_ids or r.offer.shop.name.lower() in shop_names]
     if max_days is not None:
         results = [r for r in results if r.delivery_max_days is not None and r.delivery_max_days <= max_days]
+    if rating_min is not None:
+        results = [r for r in results if r.offer.shop.rating is not None and r.offer.shop.rating >= rating_min]
     sort = current_sort(params)
     if sort:
         results.sort(key=SORTS[sort])

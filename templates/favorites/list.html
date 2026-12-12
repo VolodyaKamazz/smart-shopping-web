@@ -1,40 +1,69 @@
 {% extends 'base.html' %}
 
+{% block title %}Избранное — Умный Шопинг{% endblock %}
+
 {% block content %}
-<a class="btn-back mt-2" href="{% url 'search:home' %}" onclick="if (history.length > 1) { history.back(); return false; }">← К результатам</a>
-<h6 class="fw-bold mt-3 mb-3">Избранные товары</h6>
+<div class="page-head">
+  <h1 class="page-title">Избранное</h1>
+  {% if changed_count %}<span class="page-note">Цена изменилась у товаров: {{ changed_count }}</span>{% endif %}
+  {% if user.is_authenticated %}<a class="page-link" href="{% url 'favorites:notifications' %}">Уведомления о снижении цены</a>{% endif %}
+</div>
 
 {% if not user.is_authenticated and rows %}
 <p class="text-muted small">Избранное хранится в вашей сессии. Войдите или зарегистрируйтесь, и оно сохранится в аккаунте.</p>
 {% endif %}
 
-{% for row in rows %}
-<div class="fav-card">
-  <div class="thumb">{% if row.image_url %}<img src="{{ row.image_url }}" alt="" loading="lazy" onerror="this.parentNode.textContent='🖼'">{% else %}🖼{% endif %}</div>
-  <div>
-    <div class="fav-name">{{ row.product.name }}</div>
-    <div class="fav-meta">
-      <span>Цена при добавлении: {{ row.fixed }}</span>
-      <span>Сейчас: {{ row.current }}
-        {% if row.trend == "down" %}<b class="text-success">↓ {{ row.diff }}</b>
-        {% elif row.trend == "up" %}<b class="text-danger">↑ {{ row.diff }}</b>{% endif %}</span>
-      {% if row.shop %}<span>магазин: {{ row.shop }}</span>{% endif %}
-      {% if row.delivery %}<span>Доставка: {{ row.delivery }}</span>{% endif %}
-      {% if row.total %}<span>Итого с доставкой: {{ row.total }}</span>{% endif %}
+{% if rows %}
+<div class="fav-grid">
+  {% for row in rows %}
+  <article class="fav-tile">
+    <div class="fav-tile-top">
+      {% if row.trend == "down" %}
+        <span class="price-badge is-down" title="{% if row.changed_text %}{{ row.changed_text|capfirst }}{% if row.changed_at %}, обновлено {{ row.changed_at|date:'d.m.Y' }}{% endif %}{% else %}Цена снизилась на {{ row.diff|slice:'1:' }}{% endif %}">↓ Цена снизилась<span class="visually-hidden"> на {{ row.diff|slice:'1:' }}</span></span>
+      {% elif row.trend == "up" %}
+        <span class="price-badge is-up" title="{% if row.changed_text %}{{ row.changed_text|capfirst }}{% if row.changed_at %}, обновлено {{ row.changed_at|date:'d.m.Y' }}{% endif %}{% else %}Цена выросла на {{ row.diff|slice:'1:' }}{% endif %}">↑ Цена выросла<span class="visually-hidden"> на {{ row.diff|slice:'1:' }}</span></span>
+      {% elif row.trend == "same" %}
+        <span class="price-badge is-same">Цена без изменений</span>
+      {% else %}
+        <span></span>
+      {% endif %}
+      <form method="post" action="{% url 'favorites:toggle' row.product.id %}" class="m-0">
+        {% csrf_token %}
+        <button class="fav-heart" type="submit" title="Убрать из избранного" aria-label="Убрать «{{ row.product.name }}» из избранного">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        </button>
+      </form>
     </div>
-  </div>
-  <form method="post" action="{% url 'favorites:toggle' row.product.id %}" class="ms-auto m-0">
-    {% csrf_token %}
-    <button class="heart-btn" type="submit" title="Убрать из избранного">♡</button>
-  </form>
+
+    <div class="fav-tile-img">{% if row.image_url %}<img src="{{ row.image_url }}" alt="" loading="lazy" onerror="this.parentNode.textContent='🖼'">{% else %}🖼{% endif %}</div>
+
+    <h2 class="fav-tile-name">{{ row.product.name }}</h2>
+
+    <div class="fav-tile-price">
+      {% if row.available %}
+        <span class="price-now">{% if row.from_price %}от {% endif %}{{ row.current }}</span>
+        {% if row.trend == "down" or row.trend == "up" %}<s class="price-old" title="Цена при добавлении">{{ row.fixed }}</s>{% endif %}
+      {% else %}
+        <span class="price-none">Нет в наличии</span>
+        {% if row.fixed != "—" %}<span class="price-old-plain">Цена при добавлении: {{ row.fixed }}</span>{% endif %}
+      {% endif %}
+    </div>
+
+    {% if row.shop or row.delivery %}
+    <div class="fav-tile-meta">
+      {% if row.shop %}<div>Магазин: {{ row.shop }}</div>{% endif %}
+      {% if row.delivery %}<div>Доставка: {{ row.delivery }}</div>{% endif %}
+      {% if row.total %}<div>Итого с доставкой: {{ row.total }}</div>{% endif %}
+    </div>
+    {% endif %}
+  </article>
+  {% endfor %}
 </div>
-{% empty %}
+{% else %}
 <div class="state-box">
   <div class="fw-semibold mb-1">В избранном пока ничего нет</div>
   <div class="text-muted mb-3">Нажмите ♡ у предложения на странице результатов.</div>
   <a class="btn-find text-decoration-none" href="{% url 'search:home' %}">Перейти к поиску</a>
 </div>
-{% endfor %}
-
-{% if user.is_authenticated %}<a href="{% url 'favorites:notifications' %}">Уведомления о снижении цены</a>{% endif %}
+{% endif %}
 {% endblock %}

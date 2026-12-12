@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Сеанс устарел — Умный Шопинг{% endblock %}
+{% block content %}
+<div class="error-page">
+  <div class="error-card" role="alert">
+    <div class="error-icon" aria-hidden="true">!</div>
+    <div class="error-main">
+      <h1 class="error-title">Сеанс устарел</h1>
+      <p class="error-text">Страница была открыта слишком давно или в другой вкладке после выхода из аккаунта. Вернитесь назад, обновите страницу и отправьте форму ещё раз. Проверьте, что в браузере включены cookie.</p>
+      <div class="error-actions">
+        <a class="btn-find text-decoration-none" href="{% url 'search:home' %}">На главную</a>
+        <a class="btn-ghost" href="javascript:history.back()">Назад</a>
+      </div>
+      <div class="error-code">Код: HTTP 403, CSRF</div>
+    </div>
+  </div>
+</div>
+{% endblock %}

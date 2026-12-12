@@ -46,4 +46,4 @@ def sync_all_schedules() -> Counter:
         name__in=[schedule_name(shop.pk) for shop in shops])
     stats["deleted"] = stale.count()
     stale.delete()
-    return stats
+    return stats

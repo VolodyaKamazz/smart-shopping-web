@@ -30,4 +30,4 @@ def is_valid_gtin(code: str) -> bool:
 
 
 def valid_gtins(barcodes) -> tuple:
-    return tuple(code for code in barcodes if is_valid_gtin(code))
+    return tuple(code for code in barcodes if is_valid_gtin(code))

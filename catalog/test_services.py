@@ -215,4 +215,4 @@ class GetOffersTests(CatalogFixtureMixin, TestCase):
 
     def test_search_result_feeds_get_offers(self):
         products = search_products({"keywords": ["galaxy"]})
-        self.assertEqual(get_offers([product.pk for product in products]), [self.cheap, self.expensive])
+        self.assertEqual(get_offers([product.pk for product in products]), [self.cheap, self.expensive])

@@ -313,7 +313,9 @@ class LoggedInTests(FavBase):
         user = self.make_user()
         Favorite.objects.create(user=user, product=self.product)
         self.client.force_login(user)
-        self.assertContains(self.client.get(reverse("accounts:cabinet")), self.product.name)
+        response = self.client.get(reverse("accounts:cabinet"))
+        self.assertEqual([f.product for f in response.context["favorites"]], [self.product])
+        self.assertContains(response, reverse("favorites:list"))
 
 
 class SessionToAccountTests(FavBase):

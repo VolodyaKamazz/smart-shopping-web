@@ -201,4 +201,4 @@ class ImportFeedsTaskTests(NoRetryPause, TestCase):
         routes = {self.first.feed_url: 500, self.second.feed_url: many_offers_feed(3)}
         run_ids = self.call(routes=routes, warnings=True)
         statuses = {run.shop.name: run.status for run in ImportRun.objects.filter(pk__in=run_ids)}
-        self.assertEqual(statuses, {"Первый": "failed", "Второй": "success"})
+        self.assertEqual(statuses, {"Первый": "failed", "Второй": "success"})

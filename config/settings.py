@@ -61,6 +61,7 @@ INSTALLED_APPS = [
     "search",
     "recommender",
     "favorites",
+    "reviews",
 ]
 
 AUTH_USER_MODEL = "accounts.User"

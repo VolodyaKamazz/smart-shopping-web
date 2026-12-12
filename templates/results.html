@@ -4,7 +4,7 @@
 <h5 class="fw-bold mb-3">Результаты: {{ search.raw_query }}</h5>
 
 {% for warning in warnings %}
-<div class="alert alert-warning">{{ warning }}</div>
+<div class="notice" role="status"><span class="notice-icon" aria-hidden="true">!</span><div>{{ warning }}</div></div>
 {% endfor %}
 
 <div id="results-app" data-api="{% url 'search:results_api' search.id %}"
@@ -24,6 +24,10 @@
         <label class="flabel" for="maxDays">Срок дост. (дней)</label>
         <select class="form-select mb-3" id="maxDays">
           <option value="">Любой</option><option>1</option><option>2</option><option>3</option><option>5</option><option>7</option>
+        </select>
+        <label class="flabel" for="ratingMin">Рейтинг магазина</label>
+        <select class="form-select mb-3" id="ratingMin">
+          <option value="">Любой</option><option value="4.5">От 4,5</option><option value="4">От 4,0</option><option value="3.5">От 3,5</option>
         </select>
         <label class="flabel" for="shop">Магазин</label>
         <select class="form-select mb-3" id="shop"><option value="">Все</option></select>

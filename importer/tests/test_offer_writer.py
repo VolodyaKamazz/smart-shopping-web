@@ -283,4 +283,4 @@ class WriteOffersMatchingTests(TestCase):
             self.write(*offers, chunk_size=2)
 
         self.assertEqual(len(calls), 3)
-        self.assertEqual((Offer.objects.count(), Product.objects.count(), Brand.objects.count()), (0, 0, 0))
+        self.assertEqual((Offer.objects.count(), Product.objects.count(), Brand.objects.count()), (0, 0, 0))

@@ -24,8 +24,8 @@ class FavoritesCountTests(FavBase):
     def test_header_has_counter_element(self):
         self.assertIn("data-fav-count", self.client.get("/").content.decode())
 
-    def test_empty_counter_shows_title(self):
-        self.assertEqual(self.count_in_header(), "Избранное")
+    def test_empty_counter_shows_zero(self):
+        self.assertEqual(self.count_in_header(), "(0)")
 
     def test_counter_follows_additions_and_removals(self):
         self.add()
@@ -35,7 +35,7 @@ class FavoritesCountTests(FavBase):
         self.add()
         self.assertEqual(self.count_in_header(), "(1)")
         self.add(product=self.other)
-        self.assertEqual(self.count_in_header(), "Избранное")
+        self.assertEqual(self.count_in_header(), "(0)")
 
     def test_context_value(self):
         self.add()
@@ -43,7 +43,7 @@ class FavoritesCountTests(FavBase):
 
     def test_counter_is_per_session(self):
         self.add()
-        self.assertEqual(self.count_in_header(Client()), "Избранное")
+        self.assertEqual(self.count_in_header(Client()), "(0)")
 
     def test_counter_for_logged_in_user_counts_only_own(self):
         user = self.make_user()

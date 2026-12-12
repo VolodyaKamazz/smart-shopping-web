@@ -73,4 +73,4 @@ class DemoFeedsImportTests(TestCase):
         links = list(Offer.objects.order_by("pk").values_list("pk", "product_id"))
         self.import_all()
         self.assertEqual(list(Product.objects.order_by("pk").values()), products)
-        self.assertEqual(list(Offer.objects.order_by("pk").values_list("pk", "product_id")), links)
+        self.assertEqual(list(Offer.objects.order_by("pk").values_list("pk", "product_id")), links)

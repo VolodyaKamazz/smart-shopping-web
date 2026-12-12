@@ -177,4 +177,4 @@ def normalize_offer(raw: RawOffer, category_map: dict) -> NormalizedOffer:
         model=model,
         vendor_code=_clean(raw.vendor_code),
         barcodes=tuple(dict.fromkeys(raw.barcodes)),
-    )
+    )

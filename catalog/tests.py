@@ -165,4 +165,4 @@ class AdminSmokeTests(TestCase):
         r = self.client.get(reverse("admin:autocomplete"), {
             "term": "Каз", "app_label": "catalog", "model_name": "shop", "field_name": "origin_city"})
         self.assertEqual(r.status_code, 200)
-        self.assertEqual([x["text"] for x in r.json()["results"]], ["Казань"])
+        self.assertEqual([x["text"] for x in r.json()["results"]], ["Казань"])

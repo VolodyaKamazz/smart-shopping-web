@@ -13,4 +13,5 @@ urlpatterns = [
     path("results/<uuid:search_id>/api/", views.results_api, name="results_api"),
     path("results/<uuid:search_id>/feedback/", views.feedback, name="feedback"),
     path("go/<int:offer_id>/", views.go, name="go"),
+    path("offers/<int:offer_id>/reviews/all/", views.offer_reviews, name="offer_reviews"),
 ]

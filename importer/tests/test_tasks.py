@@ -59,4 +59,4 @@ class ImportFeedsTaskTests(NoRetryPause, TestCase):
         with self.assertLogs("importer", "WARNING"):
             run_ids, _ = self.run_task(routes=routes)
         statuses = [ImportRun.objects.get(pk=pk).status for pk in run_ids]
-        self.assertEqual(statuses, ["failed", "success"])
+        self.assertEqual(statuses, ["failed", "success"])

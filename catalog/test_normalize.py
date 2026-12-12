@@ -103,4 +103,4 @@ class GtinTests(SimpleTestCase):
     def test_valid_gtins_keep_order_and_drop_invalid(self):
         self.assertEqual(valid_gtins(["1", "5901234123457", "4006381333932", "4006381333931"]),
                          ("5901234123457", "4006381333931"))
-        self.assertEqual(valid_gtins(()), ())
+        self.assertEqual(valid_gtins(()), ())

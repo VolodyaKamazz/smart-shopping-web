@@ -304,7 +304,7 @@ class ResultsApiTests(RankingBase):
         self.assertEqual(set(data["items"][0]), {
             "offer_id", "product_id", "is_favorite", "shop_id", "image_url", "shop", "title", "price", "delivery_price",
             "delivery_min_days", "delivery_max_days", "total_price", "rating", "rank", "score", "is_recommended",
-            "payment_methods", "return_days", "warranty_months", "url"})
+            "payment_methods", "return_days", "warranty_months", "url", "reviews_url"})
 
     def test_numbers_are_numeric(self):
         item = next(i for i in self.client.get(self.url).json()["items"] if i["offer_id"] == self.o_cheap.id)

@@ -1,6 +1,7 @@
 from urllib.parse import urlparse
 
 from django.contrib import messages
+from django.core.paginator import Paginator
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -10,7 +11,9 @@ from django.views.decorators.http import require_POST
 from catalog.models import Offer
 from favorites.owners import favorite_product_ids
 
-from . import degraded, ranking
+from recommender import services as recommender
+
+from . import degraded, ranking, reviews as reviews_data
 from .city import city_from, current_city, remember_city
 from .history import remember_search
 from .images import image_of
@@ -81,7 +84,10 @@ def wait(request, search_id):
 
 def status(request, search_id):
     search = _own_search(request, search_id)
+    error = search.facts.get("error") if search.status == "failed" and isinstance(search.facts, dict) else None
     return JsonResponse({"status": search.status, "step": search.step,
+                         "error": None if not error else error.get("message"),
+                         "error_stage": None if not error else error.get("stage"),
                          "redirect_url": reverse("search:results", args=[search.id]) if search.status == "done" else None})
 
 
@@ -133,12 +139,51 @@ def _sync_criterion(request, search):
         ranking.recalculate(search, chosen)
 
 
+FACTOR_LABELS = (("price", "Цена"), ("speed", "Срок доставки"), ("reliability", "Надёжность магазина"))
+PRIORITY_LABELS = dict(ranking.CRITERIA)
+
+
+def _profile_influence(search):
+    """Что из профиля повлияло на рекомендацию: приоритет, бюджет, город и вклад каждого фактора."""
+    facts = search.facts if isinstance(search.facts, dict) else {}
+    user = search.user
+    criterion = _current_criterion(search)
+    weights = recommender.WEIGHTS[criterion]
+    best = search.results.filter(is_recommended=True).first()
+    scores = (best.breakdown if best is not None else None) or {}
+    factors = [{
+        "key": key, "label": label,
+        "weight": round(weights[key] * 100),
+        "score": None if scores.get(key) is None else round(scores[key] * 100),
+    } for key, label in FACTOR_LABELS]
+    profile_priority = user.delivery_priority if user else None
+    source = facts.get("priority_source")
+    applied = (facts.get("profile") or {}).get("applied")
+    budget = facts.get("budget_max")
+    return {
+        "authenticated": user is not None,
+        "priority": criterion,
+        "priority_label": PRIORITY_LABELS[criterion],
+        "profile_priority_label": PRIORITY_LABELS.get(profile_priority),
+        "priority_from_profile": user is not None and (source == "profile" if source else criterion == profile_priority),
+        "profile_applied": user is not None and applied is not False,
+        "factors": factors,
+        "budget_max": budget,
+        "budget_text": None if budget is None else _money(budget),
+        "excluded": facts.get("excluded_over_budget") or 0,
+        "city": None if search.city is None else search.city.name,
+        "profile_url": reverse("accounts:profile") if user else reverse("accounts:login"),
+    }
+
+
 def _recommendation(search):
     offer = search.recommended_offer
     if offer is None:
         return None
     return {"offer_id": offer.id, "shop": offer.shop.name, "title": offer.title_raw,
-            "explanation": search.explanation, "facts": search.facts}
+            "explanation": search.explanation, "facts": search.facts,
+            "profile_note": ranking.profile_note(search.facts),
+            "profile": _profile_influence(search)}
 
 
 def _warnings(search, items):
@@ -177,11 +222,12 @@ def _api_item(result, favorites=frozenset()):
         "return_days": terms.return_days,
         "warranty_months": terms.warranty_months,
         "url": reverse("search:go", args=[offer.id]),
+        "reviews_url": reverse("search:offer_reviews", args=[offer.id]),
     }
 
 
 def results(request, search_id):
-    """Дашборд. GET: criterion (balanced|price|speed), sort (price|delivery|rating|total), price_min, price_max, shop, delivery_max_days."""
+    """Дашборд. GET: criterion (balanced|price|speed), sort (price|delivery|rating|total), price_min, price_max, shop, delivery_max_days, rating_min."""
     search = _own_search(request, search_id)
     _sync_city(request, search)
     _sync_criterion(request, search)
@@ -233,3 +279,26 @@ def go(request, offer_id):
     OfferClick.objects.create(offer=offer, user=request.user if request.user.is_authenticated else None,
                               session_key=request.session.session_key or "")
     return redirect(offer.url)
+
+
+def offer_reviews(request, offer_id):
+    """Отзывы в карточке предложения. GET: tab (all|photo|low), sort (useful|new|high|low), page."""
+    offer = get_object_or_404(Offer.objects.select_related("shop", "product"), pk=offer_id)
+    tab = reviews_data.choose(request.GET.get("tab"), reviews_data.TABS, "all")
+    sort = reviews_data.choose(request.GET.get("sort"), reviews_data.SORTS, "new")
+    data = reviews_data.build(reviews_data.source(offer), tab, sort)
+    page = Paginator(data["reviews"], reviews_data.PAGE_SIZE).get_page(request.GET.get("page"))
+    for item in data["tabs"]:
+        item["count_text"] = _money(item["count"])
+    return render(request, "search/reviews.html", {
+        "offer": offer,
+        "name": offer.product.name if offer.product else offer.title_raw,
+        "image_url": image_of(offer.product),
+        "summary": data,
+        "average": None if data["average"] is None else f"{data['average']:.1f}",
+        "tab": tab,
+        "sort": sort,
+        "sorts": reviews_data.SORTS,
+        "page": page,
+        "total_text": f"{_money(data['total'])} {reviews_data.reviews_word(data['total'])}",
+    })

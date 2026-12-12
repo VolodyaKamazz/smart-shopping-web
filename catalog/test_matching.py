@@ -180,4 +180,4 @@ class MatchOffersTests(TestCase):
     def test_keys_use_the_same_normalization_as_build_match_key(self):
         [product_id] = self.match(offer(vendor="Hewlett-Packard", model="Pavilion 15+"))
         expected = build_match_key("Hewlett-Packard", "Pavilion 15+")
-        self.assertEqual(Product.objects.get(pk=product_id).match_key, expected)
+        self.assertEqual(Product.objects.get(pk=product_id).match_key, expected)

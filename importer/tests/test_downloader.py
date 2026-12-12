@@ -43,4 +43,4 @@ class DownloadFeedTests(NoRetryPause, SimpleTestCase):
         with make_client() as client:
             self.assertEqual(client.timeout.read, 30.0)
             self.assertEqual(client.timeout.connect, 10.0)
-            self.assertIn("SmartShopping", client.headers["User-Agent"])
+            self.assertIn("SmartShopping", client.headers["User-Agent"])

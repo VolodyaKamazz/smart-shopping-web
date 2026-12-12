@@ -76,4 +76,4 @@ class ImportFeedsCommandTests(NoRetryPause, TestCase):
 
     def test_nothing_to_import(self):
         Shop.objects.update(is_active=False)
-        self.assertIn("Нечего импортировать", self.run_command())
+        self.assertIn("Нечего импортировать", self.run_command())

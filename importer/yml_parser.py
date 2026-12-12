@@ -68,4 +68,4 @@ def iter_offers(feed: IO[bytes]) -> Iterator[RawOffer]:
             yield _raw_offer(node)
             node.clear()
             if open_nodes:
-                open_nodes[-1].remove(node)
+                open_nodes[-1].remove(node)

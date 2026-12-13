@@ -16,6 +16,11 @@ CATEGORY_WEIGHT_KG = {
     "tvs": Decimal("15"),
     "washers": Decimal("60"),
     "fridges": Decimal("60"),
+    "tshirts": Decimal("0.5"),
+    "hoodies": Decimal("1"),
+    "jeans": Decimal("1"),
+    "jackets": Decimal("2"),
+    "sneakers": Decimal("2"),
 }
 
 

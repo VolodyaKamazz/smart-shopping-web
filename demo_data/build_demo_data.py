@@ -31,6 +31,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from catalog.normalize import normalize_brand
+from demo_data.catalog_clothes import (CLOTHES_BRANDS, CLOTHES_CATEGORIES, CLOTHES_PRODUCTS, build_clothes_offers)
 from demo_data.catalog_extra import assign_shops, build_extra_offers, extra_brands, extra_products
 from demo_data.product_icons import picture_url, write_icons
 DATA = ROOT / "demo_data"
@@ -188,7 +189,7 @@ CATEGORIES = [
      "keywords": "стиральная машина, стиральные машины, стиралка, стирка"},
     {"slug": "fridges", "name": "Холодильники", "parent": "appliances",
      "keywords": "холодильник, холодильники, морозильник"},
-]
+] + CLOTHES_CATEGORIES
 
 BRANDS = ["Apple", "Samsung", "Xiaomi", "POCO", "Honor", "Huawei", "OPPO", "vivo",
           "Lenovo", "ASUS", "HP", "Acer", "Sony", "JBL"]
@@ -263,8 +264,9 @@ BASE_PRODUCTS = [
 
 EXTRA_PRODUCTS = extra_products()
 assign_shops(EXTRA_PRODUCTS)
-PRODUCTS = BASE_PRODUCTS + EXTRA_PRODUCTS
+PRODUCTS = BASE_PRODUCTS + EXTRA_PRODUCTS + CLOTHES_PRODUCTS
 BRANDS += extra_brands(EXTRA_PRODUCTS, known=BRANDS, normalize=normalize_brand)
+BRANDS += [b for b in CLOTHES_BRANDS if b not in BRANDS]
 
 # Базовые коэффициенты цены по магазинам (тестовые).
 PRICE_FACTOR = {CL: 1.00, DN: 0.97, DR: 1.03}
@@ -339,6 +341,46 @@ SHOPS = [
             {"city": "Кемерово", "method": "pickup", "cost": "0.00", "free_from": None, "min_days": 0, "max_days": 1},
         ],
     },
+    {
+        "key": "savage", "name": "Savage", "url": "https://savage.ru", "origin_city": "Москва",
+        "rating": "4.50", "rating_count": 3120, "return_days": 7, "warranty_months": None,
+        "payment_methods": ["card_online", "card_on_receipt", "sbp"],
+        "refresh_hours": 12, "feed_file": "savage.yml", "style": "name",
+        "cat_ids": {c["slug"]: 7000 + i for i, c in enumerate(CLOTHES_CATEGORIES)}, "id_prefix": "SV",
+        "delivery_rules": [
+            {"city": None, "cost": "350.00", "free_from": "6000.00", "min_days": 3, "max_days": 8},
+            {"city": "Москва", "cost": "250.00", "free_from": "4000.00", "min_days": 1, "max_days": 2},
+            {"city": "Томск", "cost": "450.00", "free_from": "6000.00", "min_days": 4, "max_days": 9},
+            {"city": None, "method": "pickup", "cost": "0.00", "free_from": None, "min_days": 3, "max_days": 8},
+        ],
+    },
+    {
+        "key": "ostin", "name": "Ostin", "url": "https://ostin.com", "origin_city": "Москва",
+        "rating": "4.40", "rating_count": 7860, "return_days": 7, "warranty_months": None,
+        "payment_methods": ["card_online", "card_on_receipt", "cash", "sbp"],
+        "refresh_hours": 6, "feed_file": "ostin.yml", "style": "vendor.model",
+        "cat_ids": {c["slug"]: 8000 + i for i, c in enumerate(CLOTHES_CATEGORIES)}, "id_prefix": "OS",
+        "delivery_rules": [
+            {"city": None, "cost": "299.00", "free_from": "3500.00", "min_days": 2, "max_days": 7},
+            {"city": "Москва", "cost": "199.00", "free_from": "3000.00", "min_days": 1, "max_days": 2},
+            {"city": "Новосибирск", "cost": "299.00", "free_from": "3500.00", "min_days": 2, "max_days": 4},
+            {"city": None, "method": "pickup", "cost": "0.00", "free_from": None, "min_days": 2, "max_days": 7},
+        ],
+    },
+    {
+        "key": "lamoda", "name": "Lamoda", "url": "https://www.lamoda.ru", "origin_city": "Москва",
+        "rating": "4.70", "rating_count": 25400, "return_days": 7, "warranty_months": None,
+        "payment_methods": ["card_online", "card_on_receipt", "cash", "sbp"],
+        "refresh_hours": 6, "feed_file": "lamoda.yml", "style": "name",
+        "cat_ids": {c["slug"]: 9000 + i for i, c in enumerate(CLOTHES_CATEGORIES)}, "id_prefix": "LM",
+        "search_url": "https://www.lamoda.ru/catalogsearch/result/?q={q}",
+        "delivery_rules": [
+            {"city": None, "cost": "399.00", "free_from": "5000.00", "min_days": 2, "max_days": 6},
+            {"city": "Москва", "cost": "0.00", "free_from": None, "min_days": 1, "max_days": 1},
+            {"city": "Санкт-Петербург", "cost": "199.00", "free_from": "3000.00", "min_days": 1, "max_days": 3},
+            {"city": None, "method": "pickup", "cost": "149.00", "free_from": "5000.00", "min_days": 2, "max_days": 6},
+        ],
+    },
 ]
 
 CATEGORY_NAMES = {c["slug"]: c["name"] for c in CATEGORIES}
@@ -351,6 +393,8 @@ def round_price(x):
 def offer_url(shop, prod):
     if shop["key"] == DR:
         return shop["section_urls"][prod["cat"]]
+    if "search_url" not in shop:
+        return shop["url"]
     from urllib.parse import quote
     return shop["search_url"].format(q=quote(f'{prod["vendor"]} {prod["model"]}'))
 
@@ -377,6 +421,8 @@ def build_offers():
     id_prefix = {s["key"]: s["id_prefix"] for s in SHOPS}
     for key, offers in build_extra_offers(EXTRA_PRODUCTS, counters, id_prefix).items():
         result[key].extend(offers)
+    for key, offers in build_clothes_offers(id_prefix).items():
+        result[key].extend(offers)
     return result
 
 
@@ -398,6 +444,8 @@ def build_feed(shop, offers):
     cats = sub(sh, "categories")
     ids = shop["cat_ids"]
     for category in CATEGORIES:
+        if category["slug"] not in ids:
+            continue
         if category["parent"] is None:
             sub(cats, "category", category["name"], id=ids[category["slug"]])
         else:
@@ -429,8 +477,9 @@ def build_feed(shop, offers):
             sub(e, "vendor", prod["vendor"])
         if prod["code"]:
             sub(e, "vendorCode", prod["code"])
-        sub(e, "manufacturer_warranty", "true")
-        sub(e, "warranty-days", f'P{prod.get("warranty", 12) // 12}Y')
+        if prod.get("warranty", 12):
+            sub(e, "manufacturer_warranty", "true")
+            sub(e, "warranty-days", f'P{prod.get("warranty", 12) // 12}Y')
         if not o["no_weight"]:
             sub(e, "weight", f'{prod["kg"]:.3f}')
         for name, value, unit in prod["params"]:
@@ -508,7 +557,7 @@ def main():
     for s in SHOPS:
         n = len(offers[s["key"]])
         print(f'{s["name"]}: {n} предложений + аномалий: '
-              f'{ {CL: 0, DN: 2, DR: 1}[s["key"]] }')
+              f'{ {DN: 2, DR: 1}.get(s["key"], 0) }')
     print("города:", len(cities), "| ZoneRate:", len(rates))
 
 

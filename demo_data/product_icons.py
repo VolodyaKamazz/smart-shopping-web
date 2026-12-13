@@ -14,6 +14,9 @@ COLORS = {
     "ssd": ("#ca8a04", "#fffae8"), "routers": ("#0d9488", "#ecfdfa"),
     "monitors": ("#9333ea", "#f7f0ff"), "washers": ("#0284c7", "#ecf7ff"),
     "fridges": ("#475569", "#f1f5f9"),
+    "tshirts": ("#e11d48", "#fff1f3"), "hoodies": ("#7c3aed", "#f5f0ff"),
+    "jeans": ("#1d4ed8", "#eef3ff"), "jackets": ("#b45309", "#fff6e8"),
+    "sneakers": ("#059669", "#ecfdf5"),
 }
 
 _TRANSLIT = dict(zip("абвгдеёжзийклмнопрстуфхцчшщъыьэюя",
@@ -49,6 +52,11 @@ def _icon(cat):
         "routers": '<rect x="14" y="88" width="132" height="50" rx="10"/><path d="M34 88L22 30M126 88l12-58"/><circle cx="46" cy="113" r="3"/><circle cx="62" cy="113" r="3"/><circle cx="78" cy="113" r="3"/><path d="M60 62a28 28 0 0 1 40 0M70 74a14 14 0 0 1 20 0"/>',
         "monitors": '<rect x="10" y="16" width="140" height="94" rx="8"/><path d="M80 110v28M50 144h60"/>',
         "washers": '<rect x="28" y="8" width="104" height="144" rx="12"/><circle cx="80" cy="92" r="34"/><path d="M62 94a20 20 0 0 1 36 0"/><path d="M28 36h104"/><circle cx="46" cy="22" r="3"/><circle cx="60" cy="22" r="3"/>',
+        "tshirts": '<path d="M56 12L14 36l16 34 16-8v86h68V62l16 8 16-34-42-24c-4 14-14 22-24 22S60 26 56 12z"/>',
+        "hoodies": '<path d="M52 14c4 12 14 20 28 20s24-8 28-20l40 22-12 38-18-6v78H42V68l-18 6L12 36z"/><path d="M62 40v22M98 40v22M54 112h52v22H54z"/>',
+        "jeans": '<path d="M38 8h84l10 144h-40L80 62l-12 90H28z"/><path d="M38 24h84M80 24v38"/><path d="M50 40h16"/>',
+        "jackets": '<path d="M54 8h52l38 26-8 56-16-6v68H40V84l-16 6-8-56z"/><path d="M80 8v144M54 8l26 32 26-32"/><path d="M60 100h12M88 100h12"/>',
+        "sneakers": '<path d="M10 104V54c18 2 28-8 34-24l22 18c8 6 18 8 30 10l46 22c8 4 8 16 8 24z"/><path d="M10 120h148v14H10z"/><path d="M52 64l-8 12M70 72l-8 12M88 80l-8 12"/>',
         "fridges": '<rect x="38" y="6" width="84" height="148" rx="10"/><path d="M38 62h84M52 24v22M52 78v34"/>',
     }
     return f'<g {s}>{shapes[cat]}</g>'

@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE yml_catalog SYSTEM "shops.dtd">
+<yml_catalog date="2026-10-29 12:00">
+  <shop>
+    <name>Ostin</name>
+    <company>Ostin</company>
+    <url>https://ostin.com</url>
+    <currencies>
+      <currency id="RUR" rate="1" />
+    </currencies>
+    <categories>
+      <category id="8000">Одежда и обувь</category>
+      <category id="8001" parentId="8000">Футболки</category>
+      <category id="8002" parentId="8000">Худи и свитшоты</category>
+      <category id="8003" parentId="8000">Джинсы</category>
+      <category id="8004" parentId="8000">Куртки</category>
+      <category id="8005" parentId="8000">Кроссовки и кеды</category>
+    </categories>
+    <offers>
+      <offer id="OS1001" available="true" type="vendor.model">
+        <url>https://ostin.com</url>
+        <picture>http://127.0.0.1:8000/static/demo_images/tshirts-ostin-bazovaya-iz-hlopka.svg</picture>
+        <price>789</price>
+        <oldprice>949</oldprice>
+        <currencyId>RUR</currencyId>
+        <categoryId>8001</categoryId>
+        <typePrefix>Футболка</typePrefix>
+        <vendor>OSTIN</vendor>
+        <model>базовая из хлопка</model>
+        <weight>0.300</weight>
+        <param name="Пол">Женский</param>
+        <param name="Цвет">белый</param>
+        <param name="Состав">хлопок 100%</param>
+        <param name="Сезон">всесезонный</param>
+      </offer>
+      <offer id="OS1002" available="true" type="vendor.model">
+        <url>https://ostin.com</url>
+        <picture>http://127.0.0.1:8000/static/demo_images/hoodies-ostin-oversayz-s-kapyushonom.svg</picture>
+        <price>2509</price>
+        <oldprice>3009</oldprice>
+        <currencyId>RUR</currencyId>
+        <categoryId>8002</categoryId>
+        <typePrefix>Худи</typePrefix>
+        <vendor>OSTIN</vendor>
+        <model>оверсайз с капюшоном</model>
+        <weight>0.700</weight>
+        <param name="Пол">Женский</param>
+        <param name="Цвет">серый меланж</param>
+        <param name="Состав">хлопок 80%, полиэстер 20%</param>
+        <param name="Сезон">демисезон</param>
+      </offer>
+      <offer id="OS1003" available="true" type="vendor.model">
+        <url>https://ostin.com</url>
+        <picture>http://127.0.0.1:8000/static/demo_images/tshirts-ostin-s-printom.svg</picture>
+        <price>969</price>
+        <oldprice>1159</oldprice>
+        <currencyId>RUR</currencyId>
+        <categoryId>8001</categoryId>
+        <typePrefix>Футболка</typePrefix>
+        <vendor>OSTIN</vendor>
+        <model>с принтом</model>
+        <weight>0.300</weight>
+        <param name="Пол">Мужской</param>
+        <param name="Цвет">чёрный</param>
+        <param name="Состав">хлопок 100%</param>
+        <param name="Сезон">лето</param>
+      </offer>
+      <offer id="OS1004" available="true" type="vendor.model">
+        <url>https://ostin.com</url>
+        <picture>http://127.0.0.1:8000/static/demo_images/jeans-ostin-straight.svg</picture>
+        <price>3029</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>8003</categoryId>
+        <typePrefix>Джинсы</typePrefix>
+        <vendor>OSTIN</vendor>
+        <model>straight</model>
+        <weight>0.800</weight>
+        <param name="Пол">Мужской</param>
+        <param name="Цвет">синий</param>
+        <param name="Состав">хлопок 98%, эластан 2%</param>
+        <param name="Сезон">всесезонный</param>
+      </offer>
+      <offer id="OS1005" available="true" type="vendor.model">
+        <url>https://ostin.com</url>
+        <picture>http://127.0.0.1:8000/static/demo_images/jeans-ostin-mom-fit.svg</picture>
+        <price>3279</price>
+        <oldprice>3929</oldprice>
+        <currencyId>RUR</currencyId>
+        <categoryId>8003</categoryId>
+        <typePrefix>Джинсы</typePrefix>
+        <vendor>OSTIN</vendor>
+        <model>mom fit</model>
+        <weight>0.800</weight>
+        <param name="Пол">Женский</param>
+        <param name="Цвет">голубой</param>
+        <param name="Состав">хлопок 100%</param>
+        <param name="Сезон">всесезонный</param>
+      </offer>
+      <offer id="OS1006" available="true" type="vendor.model">
+        <url>https://ostin.com</url>
+        <picture>http://127.0.0.1:8000/static/demo_images/jackets-ostin-bomber.svg</picture>
+        <price>4869</price>
+        <oldprice>5839</oldprice>
+        <currencyId>RUR</currencyId>
+        <categoryId>8004</categoryId>
+        <typePrefix>Куртка</typePrefix>
+        <vendor>OSTIN</vendor>
+        <model>бомбер</model>
+        <weight>1.400</weight>
+        <param name="Пол">Мужской</param>
+        <param name="Цвет">хаки</param>
+        <param name="Состав">полиэстер 100%</param>
+        <param name="Сезон">демисезон</param>
+      </offer>
+      <offer id="OS1007" available="true" type="vendor.model">
+        <url>https://ostin.com</url>
+        <picture>http://127.0.0.1:8000/static/demo_images/hoodies-ostin-kruglyy-vyrez.svg</picture>
+        <price>2029</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>8002</categoryId>
+        <typePrefix>Свитшот</typePrefix>
+        <vendor>OSTIN</vendor>
+        <model>круглый вырез</model>
+        <weight>0.700</weight>
+        <param name="Пол">Женский</param>
+        <param name="Цвет">бежевый</param>
+        <param name="Состав">хлопок 100%</param>
+        <param name="Сезон">демисезон</param>
+      </offer>
+      <offer id="OS1008" available="true" type="vendor.model">
+        <url>https://ostin.com</url>
+        <picture>http://127.0.0.1:8000/static/demo_images/sneakers-ostin-nizkie.svg</picture>
+        <price>2749</price>
+        <oldprice>3299</oldprice>
+        <currencyId>RUR</currencyId>
+        <categoryId>8005</categoryId>
+        <typePrefix>Кеды</typePrefix>
+        <vendor>OSTIN</vendor>
+        <model>низкие</model>
+        <weight>1.300</weight>
+        <param name="Пол">Унисекс</param>
+        <param name="Цвет">белый</param>
+        <param name="Состав">текстиль, резина</param>
+        <param name="Сезон">лето</param>
+      </offer>
+      <offer id="OS1009" available="true" type="vendor.model">
+        <url>https://ostin.com</url>
+        <picture>http://127.0.0.1:8000/static/demo_images/jackets-ostin-steganyy.svg</picture>
+        <price>6879</price>
+        <oldprice>8249</oldprice>
+        <currencyId>RUR</currencyId>
+        <categoryId>8004</categoryId>
+        <typePrefix>Пуховик</typePrefix>
+        <vendor>OSTIN</vendor>
+        <model>стёганый</model>
+        <weight>1.400</weight>
+        <param name="Пол">Женский</param>
+        <param name="Цвет">чёрный</param>
+        <param name="Состав">полиэстер 100%</param>
+        <param name="Сезон">зима</param>
+      </offer>
+      <offer id="OS1010" available="true" type="vendor.model">
+        <url>https://ostin.com</url>
+        <picture>http://127.0.0.1:8000/static/demo_images/tshirts-ostin-v-rubchik.svg</picture>
+        <price>1159</price>
+        <oldprice>1389</oldprice>
+        <currencyId>RUR</currencyId>
+        <categoryId>8001</categoryId>
+        <typePrefix>Лонгслив</typePrefix>
+        <vendor>OSTIN</vendor>
+        <model>в рубчик</model>
+        <weight>0.300</weight>
+        <param name="Пол">Женский</param>
+        <param name="Цвет">молочный</param>
+        <param name="Состав">хлопок 95%, эластан 5%</param>
+        <param name="Сезон">демисезон</param>
+      </offer>
+    </offers>
+  </shop>
+</yml_catalog>

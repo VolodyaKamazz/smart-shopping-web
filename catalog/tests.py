@@ -12,10 +12,12 @@ from catalog.models import Brand, Category, Shop
 from catalog.normalize import normalize_brand
 from delivery.models import City
 from demo_data.build_demo_data import BRANDS, CATEGORIES
+from demo_data.catalog_clothes import CLOTHES_CATEGORIES
 from importer.yml_parser import iter_offers
 
 FEEDS_DIR = settings.DEMO_FEEDS_DIR
-FEED_FILES = ["citilink.yml", "dns.yml", "2droida.yml"]
+CLOTHES_FEED_FILES = ["savage.yml", "ostin.yml", "lamoda.yml"]
+FEED_FILES = ["citilink.yml", "dns.yml", "2droida.yml"] + CLOTHES_FEED_FILES
 
 
 def feed_offers(fname):
@@ -44,7 +46,7 @@ class DemoDataLoadTests(TestCase):
         self.assertEqual(City.objects.count(), 46)
         self.assertEqual(Category.objects.count(), len(CATEGORIES))
         self.assertEqual(Brand.objects.count(), len(BRANDS))
-        self.assertEqual(Shop.objects.count(), 3)
+        self.assertEqual(Shop.objects.count(), 6)
 
     def test_idempotent(self):
         before = (City.objects.count(), Shop.objects.count(), Brand.objects.count())
@@ -60,6 +62,10 @@ class DemoDataLoadTests(TestCase):
         appliances = Category.objects.get(slug="appliances")
         self.assertIsNone(appliances.parent)
         self.assertEqual(set(appliances.children.values_list("slug", flat=True)), {"washers", "fridges"})
+        clothes = Category.objects.get(slug="clothes")
+        self.assertIsNone(clothes.parent)
+        self.assertEqual(set(clothes.children.values_list("slug", flat=True)),
+                         {"tshirts", "hoodies", "jeans", "jackets", "sneakers"})
         self.assertTrue(all(c.keywords for c in Category.objects.all()))
 
     def test_shops_have_feed_origin_and_rules(self):
@@ -97,10 +103,11 @@ class DemoFeedsTests(TestCase):
     def test_feeds_are_wellformed_and_unique_ids(self):
         for fname in FEED_FILES:
             offers = feed_offers(fname)
-            self.assertEqual(len(feed_category_ids(fname)), len(CATEGORIES), fname)
+            expected = len(CLOTHES_CATEGORIES) if fname in CLOTHES_FEED_FILES else len(CATEGORIES) - len(CLOTHES_CATEGORIES)
+            self.assertEqual(len(feed_category_ids(fname)), expected, fname)
             ids = [o.id for o in offers]
             self.assertEqual(len(ids), len(set(ids)), fname)
-            self.assertGreaterEqual(len(offers), 16, fname)
+            self.assertGreaterEqual(len(offers), 10, fname)
 
     def test_valid_offers_reference_existing_categories(self):
         for fname in FEED_FILES:
@@ -126,6 +133,25 @@ class DemoFeedsTests(TestCase):
         self.assertTrue(all(o.model and not o.name for o in cl))          # vendor.model
         self.assertTrue(all(o.name for o in dns if "-ERR-" not in o.id))  # простой <name>
         self.assertTrue(any(not o.weight for o in dns))                   # нет веса -> запасной вариант
+
+    def test_clothes_shops_have_ten_valid_offers_each_and_no_errors(self):
+        for fname in CLOTHES_FEED_FILES:
+            offers = feed_offers(fname)
+            self.assertEqual(len(offers), 10, fname)
+            self.assertFalse(any("-ERR-" in o.id for o in offers), fname)
+            clothes_names = {"Футболки", "Худи и свитшоты", "Джинсы", "Куртки", "Кроссовки и кеды"}
+            clothes_ids = {el.get("id") for _, el in ET.iterparse(FEEDS_DIR / fname, events=("end",))
+                           if el.tag == "category" and el.text in clothes_names}
+            self.assertTrue(all(o.category_id in clothes_ids for o in offers), fname)
+
+    def test_clothes_products_are_shared_between_shops(self):
+        keys = {fname: {(normalize_brand(o.vendor), o.model or o.name) for o in feed_offers(fname)}
+                for fname in CLOTHES_FEED_FILES}
+        vendors = {fname: {normalize_brand(o.vendor) for o in feed_offers(fname)} for fname in CLOTHES_FEED_FILES}
+        self.assertEqual(len(vendors["ostin.yml"] & vendors["lamoda.yml"]), 1)   # OSTIN
+        self.assertEqual(len(vendors["savage.yml"] & vendors["lamoda.yml"]), 1)  # Savage
+        self.assertTrue(vendors["lamoda.yml"] - vendors["ostin.yml"] - vendors["savage.yml"])  # бренды Lamoda
+        self.assertTrue(keys["ostin.yml"])
 
     def test_some_products_in_three_shops_and_some_not(self):
         from demo_data.build_demo_data import PRODUCTS

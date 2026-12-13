@@ -374,5 +374,37 @@
   {
     "name": "Midea",
     "normalized_name": "midea"
+  },
+  {
+    "name": "OSTIN",
+    "normalized_name": "ostin"
+  },
+  {
+    "name": "Savage",
+    "normalized_name": "savage"
+  },
+  {
+    "name": "Levi's",
+    "normalized_name": "levi s"
+  },
+  {
+    "name": "Nike",
+    "normalized_name": "nike"
+  },
+  {
+    "name": "Adidas",
+    "normalized_name": "adidas"
+  },
+  {
+    "name": "Puma",
+    "normalized_name": "puma"
+  },
+  {
+    "name": "The North Face",
+    "normalized_name": "the north face"
+  },
+  {
+    "name": "Reebok",
+    "normalized_name": "reebok"
   }
 ]

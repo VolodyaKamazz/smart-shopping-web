@@ -54,8 +54,8 @@ class ZoneRateTests(TestCase):
         self.assertEqual(City.objects.get(name="Томск").zone, City.objects.get(name="Новосибирск").zone)
 
     def test_shop_rules(self):
-        self.assertEqual(ShopDeliveryRule.objects.count(), 18)
-        self.assertEqual(ShopDeliveryRule.objects.filter(method="pickup").count(), 7)
+        self.assertEqual(ShopDeliveryRule.objects.count(), 30)
+        self.assertEqual(ShopDeliveryRule.objects.filter(method="pickup").count(), 10)
         for r in ShopDeliveryRule.objects.all():
             self.assertLessEqual(r.min_days, r.max_days)
 
@@ -65,7 +65,7 @@ class ZoneRateTests(TestCase):
 
     def test_reload_does_not_duplicate_rules(self):
         call_command("load_demo_data", verbosity=0)
-        self.assertEqual(ShopDeliveryRule.objects.count(), 18)
+        self.assertEqual(ShopDeliveryRule.objects.count(), 30)
 
 
 class CacheTableTests(TestCase):

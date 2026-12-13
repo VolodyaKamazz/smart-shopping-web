@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE yml_catalog SYSTEM "shops.dtd">
+<yml_catalog date="2026-10-29 12:00">
+  <shop>
+    <name>Savage</name>
+    <company>Savage</company>
+    <url>https://savage.ru</url>
+    <currencies>
+      <currency id="RUR" rate="1" />
+    </currencies>
+    <categories>
+      <category id="7000">Одежда и обувь</category>
+      <category id="7001" parentId="7000">Футболки</category>
+      <category id="7002" parentId="7000">Худи и свитшоты</category>
+      <category id="7003" parentId="7000">Джинсы</category>
+      <category id="7004" parentId="7000">Куртки</category>
+      <category id="7005" parentId="7000">Кроссовки и кеды</category>
+    </categories>
+    <offers>
+      <offer id="SV1001" available="true">
+        <url>https://savage.ru</url>
+        <picture>http://127.0.0.1:8000/static/demo_images/tshirts-savage-classic-logo.svg</picture>
+        <price>1509</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>7001</categoryId>
+        <name>Футболка Savage Classic Logo</name>
+        <vendor>Savage</vendor>
+        <weight>0.300</weight>
+        <param name="Пол">Мужской</param>
+        <param name="Цвет">чёрный</param>
+        <param name="Состав">хлопок 100%</param>
+        <param name="Сезон">лето</param>
+      </offer>
+      <offer id="SV1002" available="false">
+        <url>https://savage.ru</url>
+        <picture>http://127.0.0.1:8000/static/demo_images/hoodies-savage-street-fleece.svg</picture>
+        <price>4069</price>
+        <oldprice>4879</oldprice>
+        <currencyId>RUR</currencyId>
+        <categoryId>7002</categoryId>
+        <name>Худи Savage Street Fleece</name>
+        <vendor>Savage</vendor>
+        <weight>0.700</weight>
+        <param name="Пол">Унисекс</param>
+        <param name="Цвет">графитовый</param>
+        <param name="Состав">хлопок 80%, полиэстер 20%</param>
+        <param name="Сезон">демисезон</param>
+      </offer>
+      <offer id="SV1003" available="true">
+        <url>https://savage.ru</url>
+        <picture>http://127.0.0.1:8000/static/demo_images/tshirts-savage-oversize-print.svg</picture>
+        <price>1719</price>
+        <oldprice>2059</oldprice>
+        <currencyId>RUR</currencyId>
+        <categoryId>7001</categoryId>
+        <name>Футболка Savage Oversize Print</name>
+        <vendor>Savage</vendor>
+        <weight>0.300</weight>
+        <param name="Пол">Унисекс</param>
+        <param name="Цвет">белый</param>
+        <param name="Состав">хлопок 100%</param>
+        <param name="Сезон">лето</param>
+      </offer>
+      <offer id="SV1004" available="false">
+        <url>https://savage.ru</url>
+        <picture>http://127.0.0.1:8000/static/demo_images/hoodies-savage-zip.svg</picture>
+        <price>4369</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>7002</categoryId>
+        <name>Худи Savage Zip</name>
+        <vendor>Savage</vendor>
+        <weight>0.700</weight>
+        <param name="Пол">Мужской</param>
+        <param name="Цвет">чёрный</param>
+        <param name="Состав">хлопок 85%, полиэстер 15%</param>
+        <param name="Сезон">демисезон</param>
+      </offer>
+      <offer id="SV1005" available="true">
+        <url>https://savage.ru</url>
+        <picture>http://127.0.0.1:8000/static/demo_images/jeans-savage-baggy.svg</picture>
+        <price>4979</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>7003</categoryId>
+        <name>Джинсы Savage Baggy</name>
+        <vendor>Savage</vendor>
+        <weight>0.800</weight>
+        <param name="Пол">Унисекс</param>
+        <param name="Цвет">синий</param>
+        <param name="Состав">хлопок 100%</param>
+        <param name="Сезон">всесезонный</param>
+      </offer>
+      <offer id="SV1006" available="true">
+        <url>https://savage.ru</url>
+        <picture>http://127.0.0.1:8000/static/demo_images/jeans-savage-cargo.svg</picture>
+        <price>5209</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>7003</categoryId>
+        <name>Джинсы Savage Cargo</name>
+        <vendor>Savage</vendor>
+        <weight>0.800</weight>
+        <param name="Пол">Мужской</param>
+        <param name="Цвет">оливковый</param>
+        <param name="Состав">хлопок 100%</param>
+        <param name="Сезон">всесезонный</param>
+      </offer>
+      <offer id="SV1007" available="true">
+        <url>https://savage.ru</url>
+        <picture>http://127.0.0.1:8000/static/demo_images/jackets-savage-varsity.svg</picture>
+        <price>8049</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>7004</categoryId>
+        <name>Бомбер Savage Varsity</name>
+        <vendor>Savage</vendor>
+        <weight>1.400</weight>
+        <param name="Пол">Унисекс</param>
+        <param name="Цвет">чёрный с белым</param>
+        <param name="Состав">шерсть 40%, полиэстер 60%</param>
+        <param name="Сезон">демисезон</param>
+      </offer>
+      <offer id="SV1008" available="true">
+        <url>https://savage.ru</url>
+        <picture>http://127.0.0.1:8000/static/demo_images/jackets-savage-windbreaker.svg</picture>
+        <price>5409</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>7004</categoryId>
+        <name>Ветровка Savage Windbreaker</name>
+        <vendor>Savage</vendor>
+        <weight>1.400</weight>
+        <param name="Пол">Унисекс</param>
+        <param name="Цвет">красный</param>
+        <param name="Состав">нейлон 100%</param>
+        <param name="Сезон">весна-осень</param>
+      </offer>
+      <offer id="SV1009" available="true">
+        <url>https://savage.ru</url>
+        <picture>http://127.0.0.1:8000/static/demo_images/sneakers-savage-chunky.svg</picture>
+        <price>6989</price>
+        <oldprice>8389</oldprice>
+        <currencyId>RUR</currencyId>
+        <categoryId>7005</categoryId>
+        <name>Кроссовки Savage Chunky</name>
+        <vendor>Savage</vendor>
+        <weight>1.300</weight>
+        <param name="Пол">Унисекс</param>
+        <param name="Цвет">белый с серым</param>
+        <param name="Состав">кожа, текстиль, резина</param>
+        <param name="Сезон">всесезонный</param>
+      </offer>
+      <offer id="SV1010" available="true">
+        <url>https://savage.ru</url>
+        <picture>http://127.0.0.1:8000/static/demo_images/hoodies-savage-crewneck.svg</picture>
+        <price>3209</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>7002</categoryId>
+        <name>Свитшот Savage Crewneck</name>
+        <vendor>Savage</vendor>
+        <weight>0.700</weight>
+        <param name="Пол">Унисекс</param>
+        <param name="Цвет">тёмно-зелёный</param>
+        <param name="Состав">хлопок 100%</param>
+        <param name="Сезон">демисезон</param>
+      </offer>
+    </offers>
+  </shop>
+</yml_catalog>

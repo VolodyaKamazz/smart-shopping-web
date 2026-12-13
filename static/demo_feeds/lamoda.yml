@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE yml_catalog SYSTEM "shops.dtd">
+<yml_catalog date="2026-10-29 12:00">
+  <shop>
+    <name>Lamoda</name>
+    <company>Lamoda</company>
+    <url>https://www.lamoda.ru</url>
+    <currencies>
+      <currency id="RUR" rate="1" />
+    </currencies>
+    <categories>
+      <category id="9000">Одежда и обувь</category>
+      <category id="9001" parentId="9000">Футболки</category>
+      <category id="9002" parentId="9000">Худи и свитшоты</category>
+      <category id="9003" parentId="9000">Джинсы</category>
+      <category id="9004" parentId="9000">Куртки</category>
+      <category id="9005" parentId="9000">Кроссовки и кеды</category>
+    </categories>
+    <offers>
+      <offer id="LM1001" available="true">
+        <url>https://www.lamoda.ru/catalogsearch/result/?q=OSTIN%20%D0%B1%D0%B0%D0%B7%D0%BE%D0%B2%D0%B0%D1%8F%20%D0%B8%D0%B7%20%D1%85%D0%BB%D0%BE%D0%BF%D0%BA%D0%B0</url>
+        <picture>http://127.0.0.1:8000/static/demo_images/tshirts-ostin-bazovaya-iz-hlopka.svg</picture>
+        <price>839</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>9001</categoryId>
+        <name>Футболка OSTIN базовая из хлопка</name>
+        <vendor>OSTIN</vendor>
+        <weight>0.300</weight>
+        <param name="Пол">Женский</param>
+        <param name="Цвет">белый</param>
+        <param name="Состав">хлопок 100%</param>
+        <param name="Сезон">всесезонный</param>
+      </offer>
+      <offer id="LM1002" available="true">
+        <url>https://www.lamoda.ru/catalogsearch/result/?q=OSTIN%20%D0%BE%D0%B2%D0%B5%D1%80%D1%81%D0%B0%D0%B9%D0%B7%20%D1%81%20%D0%BA%D0%B0%D0%BF%D1%8E%D1%88%D0%BE%D0%BD%D0%BE%D0%BC</url>
+        <picture>http://127.0.0.1:8000/static/demo_images/hoodies-ostin-oversayz-s-kapyushonom.svg</picture>
+        <price>2579</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>9002</categoryId>
+        <name>Худи OSTIN оверсайз с капюшоном</name>
+        <vendor>OSTIN</vendor>
+        <weight>0.700</weight>
+        <param name="Пол">Женский</param>
+        <param name="Цвет">серый меланж</param>
+        <param name="Состав">хлопок 80%, полиэстер 20%</param>
+        <param name="Сезон">демисезон</param>
+      </offer>
+      <offer id="LM1003" available="false">
+        <url>https://www.lamoda.ru/catalogsearch/result/?q=Savage%20Classic%20Logo</url>
+        <picture>http://127.0.0.1:8000/static/demo_images/tshirts-savage-classic-logo.svg</picture>
+        <price>1569</price>
+        <oldprice>1879</oldprice>
+        <currencyId>RUR</currencyId>
+        <categoryId>9001</categoryId>
+        <name>Футболка Savage Classic Logo</name>
+        <vendor>Savage</vendor>
+        <weight>0.300</weight>
+        <param name="Пол">Мужской</param>
+        <param name="Цвет">чёрный</param>
+        <param name="Состав">хлопок 100%</param>
+        <param name="Сезон">лето</param>
+      </offer>
+      <offer id="LM1004" available="true">
+        <url>https://www.lamoda.ru/catalogsearch/result/?q=Savage%20Street%20Fleece</url>
+        <picture>http://127.0.0.1:8000/static/demo_images/hoodies-savage-street-fleece.svg</picture>
+        <price>4289</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>9002</categoryId>
+        <name>Худи Savage Street Fleece</name>
+        <vendor>Savage</vendor>
+        <weight>0.700</weight>
+        <param name="Пол">Унисекс</param>
+        <param name="Цвет">графитовый</param>
+        <param name="Состав">хлопок 80%, полиэстер 20%</param>
+        <param name="Сезон">демисезон</param>
+      </offer>
+      <offer id="LM1005" available="true">
+        <url>https://www.lamoda.ru/catalogsearch/result/?q=Levi%27s%20501%20Original</url>
+        <picture>http://127.0.0.1:8000/static/demo_images/jeans-levi-s-501-original.svg</picture>
+        <price>9259</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>9003</categoryId>
+        <name>Джинсы Levi's 501 Original</name>
+        <vendor>Levi's</vendor>
+        <weight>0.800</weight>
+        <param name="Пол">Мужской</param>
+        <param name="Цвет">синий</param>
+        <param name="Состав">хлопок 100%</param>
+        <param name="Сезон">всесезонный</param>
+      </offer>
+      <offer id="LM1006" available="true">
+        <url>https://www.lamoda.ru/catalogsearch/result/?q=Nike%20Air%20Force%201%20%2707</url>
+        <picture>http://127.0.0.1:8000/static/demo_images/sneakers-nike-air-force-1-07.svg</picture>
+        <price>12279</price>
+        <oldprice>14729</oldprice>
+        <currencyId>RUR</currencyId>
+        <categoryId>9005</categoryId>
+        <name>Кроссовки Nike Air Force 1 '07</name>
+        <vendor>Nike</vendor>
+        <weight>1.300</weight>
+        <param name="Пол">Мужской</param>
+        <param name="Цвет">белый</param>
+        <param name="Состав">кожа, резина</param>
+        <param name="Сезон">всесезонный</param>
+      </offer>
+      <offer id="LM1007" available="true">
+        <url>https://www.lamoda.ru/catalogsearch/result/?q=Adidas%20Samba%20OG</url>
+        <picture>http://127.0.0.1:8000/static/demo_images/sneakers-adidas-samba-og.svg</picture>
+        <price>10299</price>
+        <oldprice>12359</oldprice>
+        <currencyId>RUR</currencyId>
+        <categoryId>9005</categoryId>
+        <name>Кроссовки Adidas Samba OG</name>
+        <vendor>Adidas</vendor>
+        <weight>1.300</weight>
+        <param name="Пол">Унисекс</param>
+        <param name="Цвет">чёрный с белым</param>
+        <param name="Состав">кожа, замша, резина</param>
+        <param name="Сезон">всесезонный</param>
+      </offer>
+      <offer id="LM1008" available="true">
+        <url>https://www.lamoda.ru/catalogsearch/result/?q=Puma%20Essentials%20Big%20Logo</url>
+        <picture>http://127.0.0.1:8000/static/demo_images/hoodies-puma-essentials-big-logo.svg</picture>
+        <price>5619</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>9002</categoryId>
+        <name>Худи Puma Essentials Big Logo</name>
+        <vendor>Puma</vendor>
+        <weight>0.700</weight>
+        <param name="Пол">Мужской</param>
+        <param name="Цвет">чёрный</param>
+        <param name="Состав">хлопок 70%, полиэстер 30%</param>
+        <param name="Сезон">демисезон</param>
+      </offer>
+      <offer id="LM1009" available="false">
+        <url>https://www.lamoda.ru/catalogsearch/result/?q=The%20North%20Face%20Thermoball%20Eco</url>
+        <picture>http://127.0.0.1:8000/static/demo_images/jackets-the-north-face-thermoball-eco.svg</picture>
+        <price>18809</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>9004</categoryId>
+        <name>Куртка The North Face Thermoball Eco</name>
+        <vendor>The North Face</vendor>
+        <weight>1.400</weight>
+        <param name="Пол">Мужской</param>
+        <param name="Цвет">синий</param>
+        <param name="Состав">полиэстер 100%</param>
+        <param name="Сезон">зима</param>
+      </offer>
+      <offer id="LM1010" available="true">
+        <url>https://www.lamoda.ru/catalogsearch/result/?q=Reebok%20Classic%20Vector</url>
+        <picture>http://127.0.0.1:8000/static/demo_images/tshirts-reebok-classic-vector.svg</picture>
+        <price>3049</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>9001</categoryId>
+        <name>Футболка Reebok Classic Vector</name>
+        <vendor>Reebok</vendor>
+        <weight>0.300</weight>
+        <param name="Пол">Мужской</param>
+        <param name="Цвет">белый</param>
+        <param name="Состав">хлопок 100%</param>
+        <param name="Сезон">лето</param>
+      </offer>
+    </offers>
+  </shop>
+</yml_catalog>

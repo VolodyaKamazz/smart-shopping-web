@@ -237,5 +237,172 @@
         "max_days": 1
       }
     ]
+  },
+  {
+    "name": "Savage",
+    "url": "https://savage.ru",
+    "origin_city": "Москва",
+    "rating": "4.50",
+    "rating_count": 3120,
+    "return_days": 7,
+    "warranty_months": null,
+    "payment_methods": [
+      "card_online",
+      "card_on_receipt",
+      "sbp"
+    ],
+    "refresh_hours": 12,
+    "feed_file": "savage.yml",
+    "category_map": {
+      "7000": "clothes",
+      "7001": "tshirts",
+      "7002": "hoodies",
+      "7003": "jeans",
+      "7004": "jackets",
+      "7005": "sneakers"
+    },
+    "delivery_rules": [
+      {
+        "city": null,
+        "cost": "350.00",
+        "free_from": "6000.00",
+        "min_days": 3,
+        "max_days": 8
+      },
+      {
+        "city": "Москва",
+        "cost": "250.00",
+        "free_from": "4000.00",
+        "min_days": 1,
+        "max_days": 2
+      },
+      {
+        "city": "Томск",
+        "cost": "450.00",
+        "free_from": "6000.00",
+        "min_days": 4,
+        "max_days": 9
+      },
+      {
+        "city": null,
+        "method": "pickup",
+        "cost": "0.00",
+        "free_from": null,
+        "min_days": 3,
+        "max_days": 8
+      }
+    ]
+  },
+  {
+    "name": "Ostin",
+    "url": "https://ostin.com",
+    "origin_city": "Москва",
+    "rating": "4.40",
+    "rating_count": 7860,
+    "return_days": 7,
+    "warranty_months": null,
+    "payment_methods": [
+      "card_online",
+      "card_on_receipt",
+      "cash",
+      "sbp"
+    ],
+    "refresh_hours": 6,
+    "feed_file": "ostin.yml",
+    "category_map": {
+      "8000": "clothes",
+      "8001": "tshirts",
+      "8002": "hoodies",
+      "8003": "jeans",
+      "8004": "jackets",
+      "8005": "sneakers"
+    },
+    "delivery_rules": [
+      {
+        "city": null,
+        "cost": "299.00",
+        "free_from": "3500.00",
+        "min_days": 2,
+        "max_days": 7
+      },
+      {
+        "city": "Москва",
+        "cost": "199.00",
+        "free_from": "3000.00",
+        "min_days": 1,
+        "max_days": 2
+      },
+      {
+        "city": "Новосибирск",
+        "cost": "299.00",
+        "free_from": "3500.00",
+        "min_days": 2,
+        "max_days": 4
+      },
+      {
+        "city": null,
+        "method": "pickup",
+        "cost": "0.00",
+        "free_from": null,
+        "min_days": 2,
+        "max_days": 7
+      }
+    ]
+  },
+  {
+    "name": "Lamoda",
+    "url": "https://www.lamoda.ru",
+    "origin_city": "Москва",
+    "rating": "4.70",
+    "rating_count": 25400,
+    "return_days": 7,
+    "warranty_months": null,
+    "payment_methods": [
+      "card_online",
+      "card_on_receipt",
+      "cash",
+      "sbp"
+    ],
+    "refresh_hours": 6,
+    "feed_file": "lamoda.yml",
+    "category_map": {
+      "9000": "clothes",
+      "9001": "tshirts",
+      "9002": "hoodies",
+      "9003": "jeans",
+      "9004": "jackets",
+      "9005": "sneakers"
+    },
+    "delivery_rules": [
+      {
+        "city": null,
+        "cost": "399.00",
+        "free_from": "5000.00",
+        "min_days": 2,
+        "max_days": 6
+      },
+      {
+        "city": "Москва",
+        "cost": "0.00",
+        "free_from": null,
+        "min_days": 1,
+        "max_days": 1
+      },
+      {
+        "city": "Санкт-Петербург",
+        "cost": "199.00",
+        "free_from": "3000.00",
+        "min_days": 1,
+        "max_days": 3
+      },
+      {
+        "city": null,
+        "method": "pickup",
+        "cost": "149.00",
+        "free_from": "5000.00",
+        "min_days": 2,
+        "max_days": 6
+      }
+    ]
   }
 ]

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block title %}Подтвердите e-mail — Умный Шопинг{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-card">
+    <h1 class="auth-title">Подтвердите e-mail</h1>
+    {% if email %}
+    <p class="auth-sub">Мы отправили письмо со ссылкой на <strong class="text-break">{{ email }}</strong>. Перейдите по ней, чтобы завершить регистрацию. Ссылка действует 24 часа.</p>
+    {% else %}
+    <p class="auth-sub">Если такой адрес ожидает подтверждения, мы отправили на него письмо со ссылкой. Она действует 24 часа.</p>
+    {% endif %}
+    <p class="small text-muted">Письма нет? Проверьте «Спам» или <a href="{% url 'accounts:resend_confirmation' %}">запросите повторно</a>.</p>
+    <p class="small m-0"><a href="{% url 'accounts:login' %}">Вернуться ко входу</a></p>
+  </div>
+</div>
+{% endblock %}

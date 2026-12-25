@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}Ссылка недействительна — Умный Шопинг{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-card">
+    <h1 class="auth-title">Ссылка недействительна</h1>
+    <p class="auth-sub">Ссылка для подтверждения устарела или повреждена.</p>
+    <a class="btn-auth d-flex align-items-center justify-content-center text-decoration-none mb-3" href="{% url 'accounts:resend_confirmation' %}">Получить новую ссылку</a>
+    <p class="small m-0"><a href="{% url 'accounts:login' %}">Вернуться ко входу</a></p>
+  </div>
+</div>
+{% endblock %}

@@ -1,6 +1,8 @@
 from django.test import TestCase
 from django.urls import reverse
 
+from accounts import confirmation
+
 from accounts.models import User
 
 from .models import SearchRequest
@@ -45,6 +47,8 @@ class SearchHistoryTests(TestCase):
         self.search("телевизор")
         self.client.post(reverse("accounts:register"), {
             "username": "reg", "email": "reg@example.com", "password1": PASSWORD, "password2": PASSWORD})
+        token = confirmation.make_token(User.objects.get(username="reg"))
+        self.client.get(reverse("accounts:confirm_email", args=[token]))
         self.assertEqual(SearchRequest.objects.get().user.username, "reg")
 
     def test_foreign_guest_searches_not_attached(self):

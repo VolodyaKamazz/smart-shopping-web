@@ -5,6 +5,8 @@ from django.db import IntegrityError, transaction
 from django.test import Client, TestCase
 from django.urls import reverse
 
+from accounts import confirmation
+
 from accounts.models import User
 from catalog.models import Category, Offer, Product, Shop
 from search.models import SearchRequest
@@ -356,6 +358,8 @@ class SessionToAccountTests(FavBase):
         response = self.client.post(reverse("accounts:register"), {
             "username": "newbie", "email": "newbie@example.com", "password1": PASSWORD, "password2": PASSWORD})
         self.assertEqual(response.status_code, 302)
+        token = confirmation.make_token(User.objects.get(username="newbie"))
+        self.client.get(reverse("accounts:confirm_email", args=[token]))
         self.assertEqual(Favorite.objects.get().user.username, "newbie")
 
     def test_favorites_after_login_are_listed(self):

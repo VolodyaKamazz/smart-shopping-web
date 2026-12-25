@@ -1,6 +1,8 @@
 from django.test import TestCase
 from django.urls import reverse
 
+from accounts import confirmation
+
 from accounts.models import User
 from catalog.models import Category, Product
 
@@ -40,6 +42,8 @@ class FavoritesTransferTests(TestCase):
         self.add(self.p2)
         self.client.post(reverse("accounts:register"), {
             "username": "newbie", "email": "newbie@example.com", "password1": PASSWORD, "password2": PASSWORD})
+        token = confirmation.make_token(User.objects.get(username="newbie"))
+        self.client.get(reverse("accounts:confirm_email", args=[token]))
         newbie = User.objects.get(username="newbie")
         self.assertEqual(list(Favorite.objects.filter(user=newbie).values_list("product_id", flat=True)), [self.p2.pk])
 

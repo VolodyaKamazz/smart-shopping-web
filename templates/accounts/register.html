@@ -28,12 +28,14 @@
           type="text"
           name="{{ form.username.html_name }}"
           class="auth-input"
-          placeholder="Имя пользователя"
+          placeholder="Имя пользователя (латиница, цифры, _)"
+          maxlength="32"
           value="{{ form.username.value|default:'' }}"
           autocomplete="username"
           required
         >
       </div>
+      <div class="small text-muted text-start mb-3">{{ form.username.help_text }}</div>
 
       <div class="auth-field">
         <span class="field-icon">

@@ -10,7 +10,7 @@
 
     {% if form.errors %}
       <div class="alert alert-danger py-2 small text-start">
-        Неверная почта/логин или пароль.
+        {% for error in form.non_field_errors %}<div>{{ error }}</div>{% empty %}<div>Заполните e-mail (или имя пользователя) и пароль.</div>{% endfor %}
       </div>
     {% endif %}
 
@@ -26,7 +26,7 @@
           type="text"
           name="{{ form.username.html_name }}"
           class="auth-input"
-          placeholder="Электронная почта"
+          placeholder="E-mail или имя пользователя"
           value="{{ form.username.value|default:'' }}"
           autocomplete="username"
           required
@@ -57,7 +57,7 @@
       </div>
 
       <div class="text-end mb-3">
-        <a href="#" class="small" onclick="alert('Функция восстановления пароля в разработке');return false;">Забыли пароль?</a>
+        <a class="small" href="{% url 'accounts:password_reset' %}">Забыли пароль?</a>
       </div>
 
       <button type="submit" class="btn-auth">Войти</button>
@@ -71,6 +71,7 @@
       <button type="button" class="oauth-btn text-danger" disabled title="Яндекс">Я</button>
     </div>
 
+    <p class="small mb-2"><a href="{% url 'accounts:resend_confirmation' %}">Не пришло письмо с подтверждением?</a></p>
     <p class="small text-muted m-0">
       Нет аккаунта? <a href="{% url 'accounts:register' %}">Зарегистрироваться</a>
     </p>
